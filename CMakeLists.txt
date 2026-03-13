@@ -4,4 +4,7 @@ project(MyProgram LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(App main.cpp)
+add_executable(App main.cpp character.cpp)
+target_link_libraries(App PRIVATE SDL2 GL freeimage glut SDL2_mixer)
+file(COPY Sound DESTINATION ${CMAKE_BINARY_DIR})
+file(COPY Sprites DESTINATION ${CMAKE_BINARY_DIR})

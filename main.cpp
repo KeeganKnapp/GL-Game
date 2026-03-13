@@ -195,6 +195,15 @@ void initCharacter() {
 	rightArm->pivotY = 0;
 	rightArm->tex = texID[3];
 
+	Bone* rightForearm = new Bone();
+	rightForearm->name = "rightForearm";
+	rightForearm->w = 20;
+	rightForearm->h = 80;
+	rightForearm->pivotX = 0;
+	rightForearm->pivotY = 80;
+	rightForearm->tex = texID[3];
+
+
 	Bone* leftLeg = new Bone();
 	leftLeg->name = "leftLeg";
 	leftLeg->w = 20;
@@ -217,16 +226,17 @@ void initCharacter() {
 	torso->children.push_back(leftLeg);
 	torso->children.push_back(rightLeg);
 	root->children.push_back(torso);
+	rightArm->children.push_back(rightForearm);
 	character->root = root;
 
 	animation = new Animation();
-	animation->addKeyframe(0.05f, {{leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
-	animation->addKeyframe(0.1f, {{leftArm, -30}, {rightArm, 30}, {leftLeg, 30}, {rightLeg, -30}});
-	animation->addKeyframe(0.15f, {{leftArm, -15}, {rightArm, 15}, {leftLeg, 15}, {rightLeg, -15}});
-	animation->addKeyframe(0.2f, {{leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
-	animation->addKeyframe(0.25f, {{leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
-	animation->addKeyframe(0.3f, {{leftArm, 30}, {rightArm, -30}, {leftLeg, -30}, {rightLeg, 30}});
-	animation->addKeyframe(0.35f, {{leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
+	animation->addKeyframe(0.05f, {{rightForearm, 0}, {leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
+	animation->addKeyframe(0.1f, {{rightForearm, 10}, {leftArm, -30}, {rightArm, 30}, {leftLeg, 30}, {rightLeg, -30}});
+	animation->addKeyframe(0.15f, {{rightForearm, 20}, {leftArm, -15}, {rightArm, 15}, {leftLeg, 15}, {rightLeg, -15}});
+	animation->addKeyframe(0.2f, {{rightForearm, 30}, {leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
+	animation->addKeyframe(0.25f, {{rightForearm, 20}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
+	animation->addKeyframe(0.3f, {{rightForearm, 10}, {leftArm, 30}, {rightArm, -30}, {leftLeg, -30}, {rightLeg, 30}});
+	animation->addKeyframe(0.35f, {{rightForearm, 0}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
 }
 
 

@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <GL/glut.h>
 #include <GL/freeglut.h>
 #include <stdio.h>
@@ -66,7 +67,7 @@ void Animation::addKeyframe(float time, std::vector<std::pair<Bone*, float>> bon
 void Animation::applyKeyframe() {
 	if (this->keyframes.empty()) return;
 	int keyframeIndex = (int)(this->currentTime) % this->keyframes.size();
-	for (const auto& boneRotation : this->keyframes[keyframeIndex]) {
+	for (const auto& boneRotation : this->keyframes.at(keyframeIndex)) {
 		Bone* bone = boneRotation.first;
 		float angle = boneRotation.second;
 		bone->rotateBone(angle);
