@@ -6,6 +6,8 @@
 #include <SDL2/SDL_mixer.h>
 #include <vector>
 #include <string>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 using namespace std;
 
@@ -15,11 +17,22 @@ public:
 	GLuint tex = -1;
 	float w, h;
 	float pivotX, pivotY;
+	glm::vec3 position;
+	glm::mat4 finalTransformation;
 	float rotation;
 	std::vector<Bone*> children;
 
 	void drawBone();
 	void translateBone(float dx, float dy);
+	void transformRecursive() {
+		finalTransformation =
+		glm::translate(glm::mat4(1.f), position) *
+		glm::rotate(glm::mat4(1.f), rotation, glm::vec3(0.f, 0.f, 1.f)) *
+		glm::scale(glm::mat4(1.f), glm::vec3(w,h,0.f));
+		//t r s p
+		
+
+	}
 	void rotateBone(float angle);
 };
 

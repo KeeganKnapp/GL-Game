@@ -8,6 +8,7 @@
 #include <SDL2/SDL_mixer.h>
 #include <vector>
 #include "character.h"
+#include <glm/gtc/type_ptr.hpp>
 
 using namespace std;
 
@@ -16,6 +17,7 @@ void Character::drawCharacter() {
 	glPushMatrix();
 	glTranslatef(this->x, this->y, 0);
 	
+	root->transformRecursive();
 	this->root->drawBone();
 	glPopMatrix();
 }
@@ -27,15 +29,16 @@ void Character::moveCharacter(float dx, float dy) {
 
 void Bone::drawBone() {
 	glPushMatrix();
-	glTranslatef(this->pivotX, this->pivotY, 0);
-	glRotatef(this->rotation, 0.0f, 0.0f, 1.0f);
+//	glTranslatef(this->pivotX, this->pivotY, 0);
+//	glRotatef(this->rotation, 0.0f, 0.0f, 1.0f);
+	glMultMatrixf(glm::value_ptr(finalTransformation));
 	if(this->tex != -1) {
 		glBindTexture(GL_TEXTURE_2D, this->tex);
 		glBegin(GL_QUADS);
 		glTexCoord2f(0.0f, 0.0f); glVertex2f(0, 0);
-		glTexCoord2f(1.0f, 0.0f); glVertex2f(this->w, 0);
-		glTexCoord2f(1.0f, 1.0f); glVertex2f(this->w, this->h);
-		glTexCoord2f(0.0f, 1.0f); glVertex2f(0, this->h);
+		glTexCoord2f(1.0f, 0.0f); glVertex2f(1, 0);
+		glTexCoord2f(1.0f, 1.0f); glVertex2f(1, 1);
+		glTexCoord2f(0.0f, 1.0f); glVertex2f(0, 1);
 		glEnd();
 	}
 	for (Bone* child : this->children) {

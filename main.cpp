@@ -50,8 +50,8 @@ void display() {
 
 	glDisable(GL_TEXTURE_2D);
 
-	animation->update(0.1f);
-	animation->applyKeyframe();
+	//animation->update(0.1f);
+	//animation->applyKeyframe();
 
 	/*
 	if (displayAxes) {
@@ -154,14 +154,24 @@ void initCharacter() {
 	character->x = WIN_W/2;
 	character->y = WIN_H/2;
 
+	Bone* root = new Bone();
+	root->name = "root";
+	root->w = 25;
+	root->h = 100;
+	root->pivotX = -25;
+	root->pivotY = 0;
+	root->tex = texID[1];
 
+	character->root = root;
+
+
+/*
 	Bone* root = new Bone();
 	root->name = "root";
 	root->w = 100;
 	root->h = 100;
 	root->pivotX = 0;
 	root->pivotY = 0;
-
 
 	Bone* head = new Bone();
 	head->name = "head";
@@ -174,7 +184,7 @@ void initCharacter() {
 	Bone* torso = new Bone();
 	torso->name = "torso";
 	torso->w = 25;
-	torso->h = 100;
+	torso->h = 200;
 	torso->pivotX = -25;
 	torso->pivotY = 0;
 	torso->tex = texID[1];
@@ -228,6 +238,7 @@ void initCharacter() {
 	root->children.push_back(torso);
 	rightArm->children.push_back(rightForearm);
 	character->root = root;
+	
 
 	animation = new Animation();
 	animation->addKeyframe(0.05f, {{rightForearm, 0}, {leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
@@ -237,6 +248,7 @@ void initCharacter() {
 	animation->addKeyframe(0.25f, {{rightForearm, 20}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
 	animation->addKeyframe(0.3f, {{rightForearm, 10}, {leftArm, 30}, {rightArm, -30}, {leftLeg, -30}, {rightLeg, 30}});
 	animation->addKeyframe(0.35f, {{rightForearm, 0}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
+*/
 }
 
 
