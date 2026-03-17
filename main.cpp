@@ -18,27 +18,31 @@ bool displayAxes = false;
 bool showScene = true;
 
 Character* character;
-Animation* animation;
+
+Bone* tempHead;
 
 bool audioPaused = false;
 int track = 0;
 
-GLuint texID[4];
+Animation* animation;
 
-char * textureFileNames[6] = {
-	(char*)"Sprites/Head.png",
-	(char*)"Sprites/Torso.png",
-	(char*)"Sprites/LeftArm.png",
-	(char*)"Sprites/RightArm.png",
-	(char*)"Sprites/LeftLeg.png",
-	(char*)"Sprites/RightLeg.png"
+GLuint texID[7];
+
+char * textureFileNames[7] = {
+	(char*)"Sprites/Head.PNG",
+	(char*)"Sprites/Torso.PNG",
+	(char*)"Sprites/Arm.PNG",
+	(char*)"Sprites/Forearm.PNG",
+	(char*)"Sprites/Thigh.PNG",
+	(char*)"Sprites/Shin.PNG",
+	(char*)"Sprites/Shoe.PNG"
 };
 
 void display() {
 	glEnable(GL_TEXTURE_2D);
 
 	glBindTexture(GL_TEXTURE_2D, texID[frame]);
-	glClear(GL_COLOR_BUFFER_BIT);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	glOrtho(0,WIN_W,WIN_H,0,-1,1);
@@ -48,6 +52,13 @@ void display() {
 	if(character)
 		character->drawCharacter();
 
+	//if(tempHead)
+	//	tempHead->rotation += 1.0f;
+
+	if(animation) {
+		animation->update(0.1f);
+		animation->applyKeyframe();
+	}
 	glDisable(GL_TEXTURE_2D);
 
 	//animation->update(0.1f);
@@ -107,7 +118,9 @@ void nextTrack() {
 }
 
 void init(void) {
-	glClearColor(0.0, 0.0, 0.0, 1.0); // clear the window screen
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glClearColor(1.0, 1.0, 1.0, 1.0); // clear the window screen
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	glOrtho(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0);
@@ -153,7 +166,7 @@ void initCharacter() {
 	character = new Character();
 	character->x = WIN_W/2;
 	character->y = WIN_H/2;
-
+/*
 	Bone* root = new Bone();
 	root->name = "root";
 	root->w = 25;
@@ -163,72 +176,130 @@ void initCharacter() {
 	root->tex = texID[1];
 
 	character->root = root;
+*/
 
-
-/*
 	Bone* root = new Bone();
 	root->name = "root";
 	root->w = 100;
 	root->h = 100;
+	root->originX = 0;
+	root->originY = 0;
 	root->pivotX = 0;
 	root->pivotY = 0;
 
-	Bone* head = new Bone();
-	head->name = "head";
-	head->w = 50;
-	head->h = 50;
-	head->pivotX = -10;
-	head->pivotY = -50;
-	head->tex = texID[0];
 
 	Bone* torso = new Bone();
+	torso->layer = 1;
 	torso->name = "torso";
-	torso->w = 25;
-	torso->h = 200;
-	torso->pivotX = -25;
+	torso->w = 100;
+	torso->h = 100;
+	torso->originX = 50;
+	torso->originY = 0;
+	torso->pivotX = 0;
 	torso->pivotY = 0;
+	torso->parent = root;
 	torso->tex = texID[1];
+
+
+	Bone* head = new Bone();
+	head->name = "head";
+	head->w = 100;
+	head->h = 100;
+	head->originX = 50;
+	head->originY = 100;
+	head->pivotX = 0;
+	head->pivotY = 35;
+	head->parent = torso;
+	head->tex = texID[0];
+
 
 	Bone* leftArm = new Bone();
 	leftArm->name = "leftArm";
-	leftArm->w = 20;
-	leftArm->h = 80;
+	leftArm->layer = 0;
+	leftArm->w = 100;
+	leftArm->h = 100;
 	leftArm->pivotX = 0;
-	leftArm->pivotY = 0;
+	leftArm->pivotY = 20;
+	leftArm->originX = 48;
+	leftArm->originY = 25;
 	leftArm->tex = texID[2];
 
 	Bone* rightArm = new Bone();
 	rightArm->name = "rightArm";
-	rightArm->w = 20;
-	rightArm->h = 80;
+	rightArm->layer = 2;
+	rightArm->w = 100;
+	rightArm->h = 100;
 	rightArm->pivotX = 0;
-	rightArm->pivotY = 0;
-	rightArm->tex = texID[3];
-
-	Bone* rightForearm = new Bone();
-	rightForearm->name = "rightForearm";
-	rightForearm->w = 20;
-	rightForearm->h = 80;
-	rightForearm->pivotX = 0;
-	rightForearm->pivotY = 80;
-	rightForearm->tex = texID[3];
-
+	rightArm->pivotY = 20;
+	rightArm->originX = 48;
+	rightArm->originY = 25;
+	rightArm->tex = texID[2];
 
 	Bone* leftLeg = new Bone();
 	leftLeg->name = "leftLeg";
-	leftLeg->w = 20;
-	leftLeg->h = 80;
+	leftLeg->layer = 0;
+	leftLeg->w = 100;
+	leftLeg->h = 100;
 	leftLeg->pivotX = 0;
 	leftLeg->pivotY = 100;
+	leftLeg->originX = 50;
+	leftLeg->originY = 30;
 	leftLeg->tex = texID[4];
 
 	Bone* rightLeg = new Bone();
 	rightLeg->name = "rightLeg";
-	rightLeg->w = 20;
-	rightLeg->h = 80;
+	rightLeg->layer = 2;
+	rightLeg->w = 100;
+	rightLeg->h = 100;
 	rightLeg->pivotX = 0;
 	rightLeg->pivotY = 100;
-	rightLeg->tex = texID[5];
+	rightLeg->originX = 50;
+	rightLeg->originY = 30;
+	rightLeg->tex = texID[4];
+
+	Bone * rightShin = new Bone();
+	rightShin->name = "rightShin";
+	rightShin->layer = 1;
+	rightShin->w = 100;
+	rightShin->h = 100;
+	rightShin->pivotX = 0;
+	rightShin->pivotY = 45;
+	rightShin->originX = 45;
+	rightShin->originY = 20;
+	rightShin->tex = texID[5];
+
+	Bone * leftShin = new Bone();
+	leftShin->name = "leftShin";
+	leftShin->layer = 1;
+	leftShin->w = 100;
+	leftShin->h = 100;
+	leftShin->pivotX = 0;
+	leftShin->pivotY = 45;
+	leftShin->originX = 45;
+	leftShin->originY = 20;
+	leftShin->tex = texID[5];
+
+	Bone * rightFoot = new Bone();
+	rightFoot->name = "rightFoot";
+	rightFoot->layer = 3;
+	rightFoot->w = 100;
+	rightFoot->h = 100;
+	rightFoot->pivotX = 0;
+	rightFoot->pivotY = 50;
+	rightFoot->originX = 30;
+	rightFoot->originY = 30;
+	rightFoot->tex = texID[6];
+
+	Bone * leftFoot = new Bone();
+	leftFoot->name = "leftFoot";
+	leftFoot->layer = 1;
+	leftFoot->w = 100;
+	leftFoot->h = 100;
+	leftFoot->pivotX = 0;
+	leftFoot->pivotY = 50;
+	leftFoot->originX = 30;
+	leftFoot->originY = 30;
+	leftFoot->tex = texID[6];
 
 	torso->children.push_back(head);
 	torso->children.push_back(leftArm);
@@ -236,72 +307,122 @@ void initCharacter() {
 	torso->children.push_back(leftLeg);
 	torso->children.push_back(rightLeg);
 	root->children.push_back(torso);
-	rightArm->children.push_back(rightForearm);
+	//rightArm->children.push_back(rightForearm);
 	character->root = root;
+	rightLeg->children.push_back(rightShin);
+	leftLeg->children.push_back(leftShin);
+	rightShin->children.push_back(rightFoot);
+	leftShin->children.push_back(leftFoot);
+
 	
-
 	animation = new Animation();
-	animation->addKeyframe(0.05f, {{rightForearm, 0}, {leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
-	animation->addKeyframe(0.1f, {{rightForearm, 10}, {leftArm, -30}, {rightArm, 30}, {leftLeg, 30}, {rightLeg, -30}});
-	animation->addKeyframe(0.15f, {{rightForearm, 20}, {leftArm, -15}, {rightArm, 15}, {leftLeg, 15}, {rightLeg, -15}});
-	animation->addKeyframe(0.2f, {{rightForearm, 30}, {leftArm, 0}, {rightArm, 0}, {leftLeg, 0}, {rightLeg, 0}});
-	animation->addKeyframe(0.25f, {{rightForearm, 20}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
-	animation->addKeyframe(0.3f, {{rightForearm, 10}, {leftArm, 30}, {rightArm, -30}, {leftLeg, -30}, {rightLeg, 30}});
-	animation->addKeyframe(0.35f, {{rightForearm, 0}, {leftArm, 15}, {rightArm, -15}, {leftLeg, -15}, {rightLeg, 15}});
-*/
+	animation->addKeyframe(leftArm, 0.0f, 0.0f);
+	animation->addKeyframe(leftArm, 2.0f, 60.0f);
+	animation->addKeyframe(leftArm, 4.0f, 0.0f);
+	animation->addKeyframe(leftArm, 6.0f, -60.0f);
+	animation->addKeyframe(leftArm, 8.0f, 0.0f);
+
+	animation->addKeyframe(rightArm, 0.0f, 0.0f);
+	animation->addKeyframe(rightArm, 2.0f, -60.0f);
+	animation->addKeyframe(rightArm, 4.0f, 0.0f);
+	animation->addKeyframe(rightArm, 6.0f, 60.0f);
+	animation->addKeyframe(rightArm, 8.0f, 0.0f);
+
+	animation->addKeyframe(leftLeg, 0.0f, 0.0f);
+	animation->addKeyframe(leftLeg, 2.0f, -30.0f);
+	animation->addKeyframe(leftLeg, 4.0f, 0.0f);
+	animation->addKeyframe(leftLeg, 6.0f, 30.0f);
+	animation->addKeyframe(leftLeg, 8.0f, 0.0f);
+
+	animation->addKeyframe(rightLeg, 0.0f, 0.0f);
+	animation->addKeyframe(rightLeg, 2.0f, 30.0f);
+	animation->addKeyframe(rightLeg, 4.0f, 0.0f);
+	animation->addKeyframe(rightLeg, 6.0f, -30.0f);
+	animation->addKeyframe(rightLeg, 8.0f, 0.0f);
+
+	animation->addKeyframe(rightShin, 0.0f, 0.0f);
+	animation->addKeyframe(rightShin, 2.0f, 0.0f);
+	animation->addKeyframe(rightShin, 4.0f, 60.0f);
+	animation->addKeyframe(rightShin, 6.0f, 0.0f);
+	animation->addKeyframe(rightShin, 8.0f, 0.0f);
+	
+	animation->addKeyframe(leftShin, 0.0f, 60.0f);
+	animation->addKeyframe(leftShin, 2.0f, 0.0f);
+	animation->addKeyframe(leftShin, 4.0f, 0.0f);
+	animation->addKeyframe(leftShin, 6.0f, 0.0f);
+	animation->addKeyframe(leftShin, 8.0f, 60.0f);
+
+	animation->addKeyframe(rightFoot, 0.0f, 20.0f);
+	animation->addKeyframe(rightFoot, 2.0f, 0.0f);
+	animation->addKeyframe(rightFoot, 4.0f, 40.0f);
+	animation->addKeyframe(rightFoot, 6.0f, 0.0f);
+	animation->addKeyframe(rightFoot, 8.0f, 20.0f);
+
+	animation->addKeyframe(leftFoot, 0.0f, 40.0f);
+	animation->addKeyframe(leftFoot, 2.0f, 0.0f);
+	animation->addKeyframe(leftFoot, 4.0f, 20.0f);
+	animation->addKeyframe(leftFoot, 6.0f, 0.0f);
+	animation->addKeyframe(leftFoot, 8.0f, 40.0f);
+
 }
-
-
-
 
 void clear(void) {
 	glClear(GL_COLOR_BUFFER_BIT);
 	glutSwapBuffers();
 }
 
-
-
-
-
-
-
-
 void loadTextures() {
-	int i;
-	glGenTextures(6, texID); 
-	for (i = 0; i < 6; i++) {
-		void* imgData; 
-		int imgWidth; 
-		int imgHeight; 
-		FREE_IMAGE_FORMAT format = FreeImage_GetFIFFromFilename(textureFileNames[i]);
-		if (format == FIF_UNKNOWN) {
-			printf("Unknown file type for texture image file %s\n", textureFileNames[i]);
-			continue;
-		}
-		FIBITMAP* bitmap = FreeImage_Load(format, textureFileNames[i], 0); 
-		if (!bitmap) {
-			printf("Failed to load image %s\n", textureFileNames[i]);
-			continue;
-		}
-		FIBITMAP* bitmap2 = FreeImage_ConvertTo24Bits(bitmap); 
-		FreeImage_Unload(bitmap);
-		imgData = FreeImage_GetBits(bitmap2); 
-		imgWidth = FreeImage_GetWidth(bitmap2);
-		imgHeight = FreeImage_GetHeight(bitmap2);
-		if (imgData) {
-			printf("Texture image loaded from file %s, size %dx%d\n",
-	  textureFileNames[i], imgWidth, imgHeight);
-			glBindTexture(GL_TEXTURE_2D, texID[i]); 
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, imgWidth, imgHeight, 0, GL_BGR_EXT,
-		GL_UNSIGNED_BYTE, imgData);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); 
-			glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
-		}
-		else {
-			printf("Failed to get texture data from %s\n", textureFileNames[i]);
-		} 
-	} 
-} 
+    glGenTextures(7, texID);
+
+    for (int i = 0; i < 7; i++) {
+        printf("Trying to load: %s\n", textureFileNames[i]);
+
+        FREE_IMAGE_FORMAT format = FreeImage_GetFileType(textureFileNames[i], 0);
+        if (format == FIF_UNKNOWN) {
+            format = FreeImage_GetFIFFromFilename(textureFileNames[i]);
+        }
+
+        if (format == FIF_UNKNOWN) {
+            printf("Unknown file type for texture image file %s\n", textureFileNames[i]);
+            continue;
+        }
+
+        FIBITMAP* bitmap = FreeImage_Load(format, textureFileNames[i], 0);
+        if (!bitmap) {
+            printf("Failed to load image %s\n", textureFileNames[i]);
+            continue;
+        }
+
+        FIBITMAP* bitmap2 = FreeImage_ConvertTo32Bits(bitmap);
+        FreeImage_Unload(bitmap);
+
+        if (!bitmap2) {
+            printf("Failed to convert image to 32 bits: %s\n", textureFileNames[i]);
+            continue;
+        }
+
+        void* imgData = FreeImage_GetBits(bitmap2);
+        int imgWidth = FreeImage_GetWidth(bitmap2);
+        int imgHeight = FreeImage_GetHeight(bitmap2);
+
+        if (!imgData) {
+            printf("Failed to get texture data from %s\n", textureFileNames[i]);
+            FreeImage_Unload(bitmap2);
+            continue;
+        }
+
+        printf("Loaded %s, size %dx%d\n", textureFileNames[i], imgWidth, imgHeight);
+
+        glBindTexture(GL_TEXTURE_2D, texID[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, imgWidth, imgHeight, 0,
+                     GL_BGRA_EXT, GL_UNSIGNED_BYTE, imgData);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+
+        FreeImage_Unload(bitmap2);
+    }
+}
 
 void timer(int v)
 {
@@ -343,8 +464,10 @@ int main(int argc, char** argv) {
 	glutTimerFunc(0, timer, 0);                         
 	
 	init();
-	initCharacter();
+	FreeImage_Initialise();
 	loadTextures();
+
+	initCharacter();
 
 	glutSpecialFunc(onSpecialKeyPress);
 

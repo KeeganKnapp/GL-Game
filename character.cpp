@@ -14,17 +14,41 @@ using namespace std;
 
 void Character::drawCharacter() {
 	//cout << "Drawing character at (" << this->x << ", " << this->y << ")" << endl;
+	/*
 	glPushMatrix();
 	glTranslatef(this->x, this->y, 0);
 	
-	root->transformRecursive();
+	root->transformRecursive(glm::mat4(1.f));
 	this->root->drawBone();
 	glPopMatrix();
-}
+	*/
 
+	if(!root) return;
+
+	root -> transformRecursive(glm::translate(glm::mat4(1.f), glm::vec3(this->x, this->y, 0.f)));
+
+	std::vector<Bone*> boneList;
+	root->collectBones(boneList);
+
+	std::sort(boneList.begin(), boneList.end(), [](Bone* a, Bone* b) {
+		return a->layer < b->layer;
+	});
+
+	for(Bone* bone : boneList) {
+		bone->drawBone();
+	}
+
+}
 void Character::moveCharacter(float dx, float dy) {
 	this->x += dx;
 	this->y += dy;
+}
+
+void Bone::collectBones(vector<Bone*>& boneList) {
+	boneList.push_back(this);
+	for (Bone* child : this->children) {
+		child->collectBones(boneList);
+	}
 }
 
 void Bone::drawBone() {
@@ -35,17 +59,42 @@ void Bone::drawBone() {
 	if(this->tex != -1) {
 		glBindTexture(GL_TEXTURE_2D, this->tex);
 		glBegin(GL_QUADS);
-		glTexCoord2f(0.0f, 0.0f); glVertex2f(0, 0);
-		glTexCoord2f(1.0f, 0.0f); glVertex2f(1, 0);
-		glTexCoord2f(1.0f, 1.0f); glVertex2f(1, 1);
-		glTexCoord2f(0.0f, 1.0f); glVertex2f(0, 1);
+		float startX = -originX;
+		float startY = -originY;
+		glTexCoord2f(0, 1); glVertex2f(startX, startY);
+		glTexCoord2f(1, 1); glVertex2f(startX + w, startY);
+		glTexCoord2f(1, 0); glVertex2f(startX + w, startY + h);
+		glTexCoord2f(0, 0); glVertex2f(startX, startY + h);
 		glEnd();
 	}
+
+	glPopMatrix();
+
+	/*
 	for (Bone* child : this->children) {
 		child->drawBone();
 	}
-	glPopMatrix();
+	*/
 }
+
+void Bone::transformRecursive(glm::mat4 parentTransformation) {
+
+	finalTransformation =
+		parentTransformation *
+		glm::translate(glm::mat4(1.f), glm::vec3(pivotX, pivotY, 0.0f)) *
+        	glm::rotate(glm::mat4(1.f), glm::radians(rotation), glm::vec3(0.f, 0.f, 1.f));
+		//glm::scale(glm::mat4(1.f), glm::vec3(w, h, 1.f));
+
+	for(auto *child : children) {
+		child->transformRecursive(finalTransformation);	
+	}
+
+
+}
+
+
+
+
 
 void Bone::translateBone(float dx, float dy) {
 	this->pivotX += dx;
@@ -59,21 +108,3 @@ void Bone::rotateBone(float angle) {
 	this->rotation = angle;
 }
 
-void Animation::update(float deltaTime) {
-	this->currentTime += deltaTime;
-}
-
-void Animation::addKeyframe(float time, std::vector<std::pair<Bone*, float>> boneRotations) {
-	this->keyframes.push_back(boneRotations);
-}
-
-void Animation::applyKeyframe() {
-	if (this->keyframes.empty()) return;
-	int keyframeIndex = (int)(this->currentTime) % this->keyframes.size();
-	for (const auto& boneRotation : this->keyframes.at(keyframeIndex)) {
-		Bone* bone = boneRotation.first;
-		float angle = boneRotation.second;
-		bone->rotateBone(angle);
-	}
-
-}
