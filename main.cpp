@@ -2,15 +2,22 @@
 #include <GL/freeglut.h>
 #include <stdio.h>
 #include <FreeImage.h>
+#include <iostream>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include "character.h"
 #include <string>
+#include <nlohmann/json.hpp>
+#include <fstream>
+
+using namespace std;
 
 #define WIN_X 100
 #define WIN_Y 100
 #define WIN_H 600
 #define WIN_W 900
+
+using json = nlohmann::json;
 
 
 int frame = 0;
@@ -26,16 +33,17 @@ int track = 0;
 
 Animation* animation;
 
-GLuint texID[7];
+GLuint texID[8];
 
-char * textureFileNames[7] = {
+char * textureFileNames[8] = {
 	(char*)"Sprites/Head.PNG",
 	(char*)"Sprites/Torso.PNG",
 	(char*)"Sprites/Arm.PNG",
 	(char*)"Sprites/Forearm.PNG",
 	(char*)"Sprites/Thigh.PNG",
 	(char*)"Sprites/Shin.PNG",
-	(char*)"Sprites/Shoe.PNG"
+	(char*)"Sprites/Shoe.PNG",
+	(char*)"Sprites/Neck.PNG"
 };
 
 void display() {
@@ -162,6 +170,50 @@ void init(void) {
 	nextTrack();
 }
 
+void createAnimationFromJson(Animation* animation, std::string animName, Character* character) {
+	std::ifstream file("Animations/" + animName + ".json");
+	if(!file.is_open()) {
+		std::cerr << "Failed to open animation\n";
+		return;
+	}
+
+	json j;
+	file >> j;
+
+	std::string name = j["name"];
+	
+	std::vector<Bone*> boneList;
+	character->root->collectBones(boneList);
+
+	cout << "collected bones: ";
+	for(Bone* b : boneList) 
+		cout << b->name << endl;
+
+	for(auto& [boneName, keyframes] : j["tracks"].items()) {
+		Bone* found = nullptr;
+		for(Bone* bone : boneList) {
+			if(bone->name == boneName) {
+				found = bone;
+				break;
+    			} 
+		}
+
+		if(!found) {
+			cout << "Bone " << boneName << " not found" << endl;
+			continue;
+		}
+
+		for (auto& kf : keyframes) {
+			float time = kf["time"];
+			float rotation = kf["rotation"];
+			cout << "Adding keyframe to" << boneName << "at time " << time << endl;
+			animation->addKeyframe(found, time, rotation);
+		}
+		
+	}
+
+}
+
 void initCharacter() {
 	character = new Character();
 	character->x = WIN_W/2;
@@ -189,7 +241,7 @@ void initCharacter() {
 
 
 	Bone* torso = new Bone();
-	torso->layer = 1;
+	torso->layer = 5;
 	torso->name = "torso";
 	torso->w = 100;
 	torso->h = 100;
@@ -203,41 +255,78 @@ void initCharacter() {
 
 	Bone* head = new Bone();
 	head->name = "head";
+	head->layer = 5;
 	head->w = 100;
 	head->h = 100;
 	head->originX = 50;
 	head->originY = 100;
-	head->pivotX = 0;
-	head->pivotY = 35;
-	head->parent = torso;
+	head->pivotX = 5;
+	head->pivotY = 8;
 	head->tex = texID[0];
+
+	Bone* neck = new Bone();
+	neck->layer = 4;
+	neck->name = "neck";
+	neck->w = 100;
+	neck->h = 100;
+	neck->originX = 50;
+	neck->originY = 70;
+	neck->pivotX = 0;
+	neck->pivotY = 25;
+	neck->parent = torso;
+	neck->tex = texID[7];
+
+
 
 
 	Bone* leftArm = new Bone();
 	leftArm->name = "leftArm";
-	leftArm->layer = 0;
+	leftArm->layer = 2;
 	leftArm->w = 100;
 	leftArm->h = 100;
 	leftArm->pivotX = 0;
 	leftArm->pivotY = 20;
-	leftArm->originX = 48;
-	leftArm->originY = 25;
+	leftArm->originX = 50;
+	leftArm->originY = 30;
 	leftArm->tex = texID[2];
+
+	Bone* leftForearm = new Bone();
+	leftForearm->name = "leftForearm";
+	leftForearm->layer = 3;
+	leftForearm->w = 100;
+	leftForearm->h = 100;
+	leftForearm->pivotX = -3;
+	leftForearm->pivotY = 15;
+	leftForearm->originX = 40;
+	leftForearm->originY = 10;
+	leftForearm->tex = texID[3];
+
+	Bone* rightForearm = new Bone();
+	rightForearm->name = "rightForearm";
+	rightForearm->layer = 6;
+	rightForearm->w = 100;
+	rightForearm->h = 100;
+	rightForearm->pivotX = -3;
+	rightForearm->pivotY = 15;
+	rightForearm->originX = 40;
+	rightForearm->originY = 10;
+	rightForearm->tex = texID[3];
+
 
 	Bone* rightArm = new Bone();
 	rightArm->name = "rightArm";
-	rightArm->layer = 2;
+	rightArm->layer = 7;
 	rightArm->w = 100;
 	rightArm->h = 100;
 	rightArm->pivotX = 0;
 	rightArm->pivotY = 20;
-	rightArm->originX = 48;
-	rightArm->originY = 25;
+	rightArm->originX = 50;
+	rightArm->originY = 30;
 	rightArm->tex = texID[2];
 
 	Bone* leftLeg = new Bone();
 	leftLeg->name = "leftLeg";
-	leftLeg->layer = 0;
+	leftLeg->layer = 4;
 	leftLeg->w = 100;
 	leftLeg->h = 100;
 	leftLeg->pivotX = 0;
@@ -248,7 +337,7 @@ void initCharacter() {
 
 	Bone* rightLeg = new Bone();
 	rightLeg->name = "rightLeg";
-	rightLeg->layer = 2;
+	rightLeg->layer = 5;
 	rightLeg->w = 100;
 	rightLeg->h = 100;
 	rightLeg->pivotX = 0;
@@ -259,7 +348,7 @@ void initCharacter() {
 
 	Bone * rightShin = new Bone();
 	rightShin->name = "rightShin";
-	rightShin->layer = 1;
+	rightShin->layer = 4;
 	rightShin->w = 100;
 	rightShin->h = 100;
 	rightShin->pivotX = 0;
@@ -270,7 +359,7 @@ void initCharacter() {
 
 	Bone * leftShin = new Bone();
 	leftShin->name = "leftShin";
-	leftShin->layer = 1;
+	leftShin->layer = 4;
 	leftShin->w = 100;
 	leftShin->h = 100;
 	leftShin->pivotX = 0;
@@ -281,7 +370,7 @@ void initCharacter() {
 
 	Bone * rightFoot = new Bone();
 	rightFoot->name = "rightFoot";
-	rightFoot->layer = 3;
+	rightFoot->layer = 6;
 	rightFoot->w = 100;
 	rightFoot->h = 100;
 	rightFoot->pivotX = 0;
@@ -292,7 +381,7 @@ void initCharacter() {
 
 	Bone * leftFoot = new Bone();
 	leftFoot->name = "leftFoot";
-	leftFoot->layer = 1;
+	leftFoot->layer = 5;
 	leftFoot->w = 100;
 	leftFoot->h = 100;
 	leftFoot->pivotX = 0;
@@ -301,7 +390,6 @@ void initCharacter() {
 	leftFoot->originY = 30;
 	leftFoot->tex = texID[6];
 
-	torso->children.push_back(head);
 	torso->children.push_back(leftArm);
 	torso->children.push_back(rightArm);
 	torso->children.push_back(leftLeg);
@@ -313,8 +401,17 @@ void initCharacter() {
 	leftLeg->children.push_back(leftShin);
 	rightShin->children.push_back(rightFoot);
 	leftShin->children.push_back(leftFoot);
+	leftArm->children.push_back(leftForearm);
+	rightArm->children.push_back(rightForearm);
 
-	
+	torso->children.push_back(neck);
+	neck->children.push_back(head);
+
+
+	animation = new Animation();
+	createAnimationFromJson(animation, "Walk", character);
+
+/*	
 	animation = new Animation();
 	animation->addKeyframe(leftArm, 0.0f, 0.0f);
 	animation->addKeyframe(leftArm, 2.0f, 60.0f);
@@ -364,7 +461,12 @@ void initCharacter() {
 	animation->addKeyframe(leftFoot, 6.0f, 0.0f);
 	animation->addKeyframe(leftFoot, 8.0f, 40.0f);
 
+*/
 }
+
+
+
+
 
 void clear(void) {
 	glClear(GL_COLOR_BUFFER_BIT);
@@ -372,9 +474,9 @@ void clear(void) {
 }
 
 void loadTextures() {
-    glGenTextures(7, texID);
+    glGenTextures(8, texID);
 
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 8; i++) {
         printf("Trying to load: %s\n", textureFileNames[i]);
 
         FREE_IMAGE_FORMAT format = FreeImage_GetFileType(textureFileNames[i], 0);
@@ -433,7 +535,7 @@ void timer(int v)
 	}
 
 	glutPostRedisplay();
-	glutTimerFunc(10, timer, v); 
+	glutTimerFunc(50, timer, v); 
 }
 
 void onSpecialKeyPress(int key, int x, int y) {

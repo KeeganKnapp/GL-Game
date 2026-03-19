@@ -9,6 +9,7 @@
 #include <vector>
 #include "character.h"
 #include <glm/gtc/type_ptr.hpp>
+#include <nlohmann/json.hpp>
 
 using namespace std;
 

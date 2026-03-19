@@ -1,0 +1,61 @@
+{
+  "name": "walk",
+  "tracks": {
+    "leftArm": [
+      { "time": 0.0, "rotation": 0.0 },
+      { "time": 2.0, "rotation": 60.0 },
+      { "time": 4.0, "rotation": 0.0 },
+      { "time": 6.0, "rotation": -60.0 },
+      { "time": 8.0, "rotation": 0.0 }
+    ],
+    "rightArm": [
+      { "time": 0.0, "rotation": 0.0 },
+      { "time": 2.0, "rotation": -60.0 },
+      { "time": 4.0, "rotation": 0.0 },
+      { "time": 6.0, "rotation": 60.0 },
+      { "time": 8.0, "rotation": 0.0 }
+    ],
+    "leftLeg": [
+      { "time": 0.0, "rotation": 0.0 },
+      { "time": 2.0, "rotation": -30.0 },
+      { "time": 4.0, "rotation": 0.0 },
+      { "time": 6.0, "rotation": 30.0 },
+      { "time": 8.0, "rotation": 0.0 }
+    ],
+    "rightLeg": [
+      { "time": 0.0, "rotation": 0.0 },
+      { "time": 2.0, "rotation": 30.0 },
+      { "time": 4.0, "rotation": 0.0 },
+      { "time": 6.0, "rotation": -30.0 },
+      { "time": 8.0, "rotation": 0.0 }
+    ],
+    "rightShin": [
+      { "time": 0.0, "rotation": 0.0 },
+      { "time": 2.0, "rotation": 0.0 },
+      { "time": 4.0, "rotation": 60.0 },
+      { "time": 6.0, "rotation": 0.0 },
+      { "time": 8.0, "rotation": 0.0 }
+    ],
+    "leftShin": [
+      { "time": 0.0, "rotation": 60.0 },
+      { "time": 2.0, "rotation": 0.0 },
+      { "time": 4.0, "rotation": 0.0 },
+      { "time": 6.0, "rotation": 0.0 },
+      { "time": 8.0, "rotation": 60.0 }
+    ],
+    "rightFoot": [
+      { "time": 0.0, "rotation": 20.0 },
+      { "time": 2.0, "rotation": 0.0 },
+      { "time": 4.0, "rotation": 40.0 },
+      { "time": 6.0, "rotation": 0.0 },
+      { "time": 8.0, "rotation": 20.0 }
+    ],
+    "leftFoot": [
+      { "time": 0.0, "rotation": 40.0 },
+      { "time": 2.0, "rotation": 0.0 },
+      { "time": 4.0, "rotation": 20.0 },
+      { "time": 6.0, "rotation": 0.0 },
+      { "time": 8.0, "rotation": 40.0 }
+    ]
+  }
+}
