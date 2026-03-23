@@ -56,6 +56,13 @@
       { "time": 4.0, "rotation": 20.0 },
       { "time": 6.0, "rotation": 0.0 },
       { "time": 8.0, "rotation": 40.0 }
+    ],
+    "torso": [
+      { "time": 0.0, "rotation": 40.0 },
+      { "time": 2.0, "rotation": 0.0 },
+      { "time": 4.0, "rotation": 20.0 },
+      { "time": 6.0, "rotation": 0.0 },
+      { "time": 8.0, "rotation": 40.0 }
     ]
   }
 }
