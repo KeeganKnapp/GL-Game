@@ -5,14 +5,13 @@
 #include <iostream>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
-#include "gameobject.h"
-#include "character.h"
+#include "Engine/GameObject.h"
+#include "Components/PhysicsComponent.h"
+#include "Engine/PhysicsEngine.h"
+#include "Rigging/Character.h"
+#include "Rigging/Animation.h"
+#include "Rigging/Bone.h"
 #include <string>
-#include <nlohmann/json.hpp>
-#include <fstream>
-
-using namespace std;
-using json = nlohmann::json;
 
 #define WIN_X 800
 #define WIN_Y 800
@@ -24,17 +23,6 @@ float cameraY = 0;
 
 bool paused = false;
 float gameTimer = 20;
-int collectiblesCt = 0;
-
-bool titleScreen = true;
-bool gameOver = false;
-bool win = false;
-
-Mix_Chunk* jumpSFX;
-Mix_Chunk* winSFX;
-Mix_Chunk* gameOverSFX;
-
-
 
 int frame = 0;
 bool displayAxes = false;
@@ -46,6 +34,7 @@ Animation* walk;
 GameObject* mainCharacter;
 
 
+PhysicsEngine * physicsEngine;
 
 std::vector<GameObject*> worldObjects;
 
@@ -148,23 +137,6 @@ void display() {
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
-	if(titleScreen) {
-
-		drawText(cameraX- WIN_W/4, cameraY, "Random mario game,");
-		drawText(cameraX- WIN_W/4, cameraY+200, "but with my character rig");
-		drawText(cameraX- WIN_W/4, cameraY+400, "Press enter to start");
-
-	}
-	else if(gameOver) {
-		drawText(cameraX- WIN_W/4, cameraY, "Game Over");
-	}
-	else if(win) {
-		drawText(cameraX- WIN_W/4, cameraY, "Win");
-	}
-	else {
-		
-		
-
 		//float currentTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
 		//deltaTime = currentTime - lastTime;
 		//lastTime = currentTime;
@@ -172,9 +144,6 @@ void display() {
 		//if(tempHead)
 		//	tempHead->rotation += 1.0f;
 		//
-		drawText(cameraX - WIN_W/2 + 100, cameraY - WIN_H/2 + 100, std::to_string(gameTimer).c_str());
-
-		drawText(cameraX + WIN_W/2 - 200, cameraY - WIN_H/2 + 100, std::to_string(mainCharacter->collectiblesCount).c_str());
 
 		if(walk && mainCharacter->vx != 0) {
 			walk->update(0.1f);
@@ -192,8 +161,8 @@ void display() {
 			gameObject->drawHitBox();
 		}
 
-		cameraX = mainCharacter->x;
-		cameraY = mainCharacter->y;
+		cameraX = mainCharacter->transform->pos.x;
+		cameraY = mainCharacter->transform->pos.y;
 		//animation->update(0.1f);
 		//animation->applyKeyframe();
 
@@ -201,7 +170,6 @@ void display() {
 		if(paused) {
 			drawText(cameraX- WIN_W/4, cameraY+400, "Paused");
 		}
-	}
 
 	glutSwapBuffers();
 }
@@ -226,60 +194,15 @@ void nextTrack() {
 }
 
 
-
-
-
-void createAnimationFromJson(Animation* animation, std::string animName, Character* character) {
-	std::ifstream file("Animations/" + animName + ".json");
-	if(!file.is_open()) {
-		std::cerr << "Failed to open animation\n";
-		return;
-	}
-
-	json j;
-	file >> j;
-
-	std::string name = j["name"];
-	
-	std::vector<Bone*> boneList;
-	character->root->collectBones(boneList);
-
-	cout << "collected bones: ";
-	for(Bone* b : boneList) 
-		cout << b->name << endl;
-
-	for(auto& [boneName, keyframes] : j["tracks"].items()) {
-		Bone* found = nullptr;
-		for(Bone* bone : boneList) {
-			if(bone->name == boneName) {
-				found = bone;
-				break;
-    			} 
-		}
-
-		if(!found) {
-			cout << "Bone " << boneName << " not found" << endl;
-			continue;
-		}
-
-		for (auto& kf : keyframes) {
-			float time = kf["time"];
-			float rotation = kf["rotation"];
-			cout << "Adding keyframe to" << boneName << "at time " << time << endl;
-			animation->addKeyframe(found, time, rotation);
-		}
-		
-	}
-
-}
-
 void initGameObjects() {
 	mainCharacter = new GameObject();
-	mainCharacter-> sizeX = 120;
-	mainCharacter-> sizeY = 300;
+	mainCharacter-> transform->scale.x = 120;
+	mainCharacter-> transform->scale.y = 300;
 	mainCharacter->gravity = true;
 	mainCharacter->character = character;
-	mainCharacter->x = -300;
+	mainCharacter->transform->pos.x = -300;
+	PhysicsComponent* pcmain = mainCharacter->addComponent<PhysicsComponent>();
+	pcmain->useGravity = true;
 	//character->y = (mainCharacter->y) - mainCharacter->sizeY/4;
 	//character->y -= 80;
 	worldObjects.push_back(mainCharacter);
@@ -288,128 +211,61 @@ void initGameObjects() {
 	floor->colorR = 0;
 	floor->colorG = 0;
 	floor->colorB = 0;
-	floor->y = 500;
-	floor->sizeX = 10000;
-	floor->sizeY = 100;
+	floor->transform->pos.y = 500;
+	floor->transform->scale.x = 10000;
+	floor->transform->scale.y = 100;
 	floor->isSolid = true;
 	floor->texID = 9;
 	worldObjects.push_back(floor);
-
 
 
 	GameObject* platform0 = new GameObject();
 	platform0->colorR = 0;
 	platform0->colorG = 0;
 	platform0->colorB = 0;
-	platform0->y = 300;
-	platform0->x = 100;
-	platform0->sizeX = 300;
-	platform0->sizeY = 100;
+	platform0->transform->pos.x = 300;
+	platform0->transform->pos.y = 100;
+	platform0->transform->scale.x = 300;
+	platform0->transform->scale.y = 100;
 	platform0->isSolid = true;
 	platform0->texID = 9;
 	worldObjects.push_back(platform0);
 
 	GameObject* platform1 = new GameObject();
-	platform1->y = 100;
-	platform1->x = 600;
-	platform1->sizeX = 300;
-	platform1->sizeY = 100;
+	platform1->transform->pos.x = 100;
+	platform1->transform->pos.y = 600;
+	platform1->transform->scale.x = 300;
+	platform1->transform->scale.y = 100;
 	platform1->isSolid = true;
 	platform1->texID = 9;
 	worldObjects.push_back(platform1);
 
 	GameObject* platform2 = new GameObject();
-	platform2->y = -100;
-	platform2->x = 1100;
-	platform2->sizeX = 300;
-	platform2->sizeY = 100;
+	platform2->transform->pos.x = -100;
+	platform2->transform->pos.y = 1100;
+	platform2->transform->scale.x = 300;
+	platform2->transform->scale.y = 100;
 	platform2->isSolid = true;
 	platform2->texID = 9;
 	worldObjects.push_back(platform2);
 
 	GameObject* platform3 = new GameObject();
-	platform3->y = -100;
-	platform3->x = 2000;
-	platform3->sizeX = 1000;
-	platform3->sizeY = 100;
+	platform3->transform->pos.x = -100;
+	platform3->transform->pos.y = 2000;
+	platform3->transform->scale.x = 1000;
+	platform3->transform->scale.y = 100;
 	platform3->isSolid = true;
 	platform3->texID = 9;
 	worldObjects.push_back(platform3);
 
 	GameObject* wall = new GameObject();
-	wall->y = 200;
-	wall->x = 2600;
-	wall->sizeX = 100;
-	wall->sizeY = 1000;
+	wall->transform->pos.y = 200;
+	wall->transform->pos.x = 2600;
+	wall->transform->scale.x = 100;
+	wall->transform->scale.y = 1000;
 	wall->isSolid = true;
 	wall->texID = 9;
 	worldObjects.push_back(wall);
-
-
-	Character* banana = new Character();
-	Bone* bananaBone = new Bone();
-	bananaBone->tex = 10;
-	bananaBone->w = 100;
-	bananaBone->h = 100;
-	bananaBone->originX = 50;
-	bananaBone->originY = 50;
-	banana->root = bananaBone;
-
-	Character* banana2 = new Character();
-	Bone* bananaBone2 = new Bone();
-	bananaBone2->tex = 10;
-	bananaBone2->w = 100;
-	bananaBone2->h = 100;
-	bananaBone2->originX = 50;
-	bananaBone2->originY = 50;
-	banana2->root = bananaBone2;
-
-
-	GameObject* collectible = new GameObject();
-	collectible->y = -200;
-	collectible->x = 2100;
-	collectible->sizeX = 100;
-	collectible->sizeY = 100;
-	collectible->isSolid = false;
-	collectible->character = banana;
-	collectible->isCollectible = true;
-	worldObjects.push_back(collectible);
-
-	GameObject* collectible2 = new GameObject();
-	collectible2->y = 0;
-	collectible2->x = 100;
-	collectible2->sizeX = 100;
-	collectible2->sizeY = 100;
-	collectible2->isSolid = false;
-	collectible2->character = banana2;
-	collectible2->isCollectible = true;
-	worldObjects.push_back(collectible2);
-
-
-
-	Character* flag = new Character();
-	Bone* flagBone = new Bone();
-	flagBone->tex = 11;
-	flagBone->w = 200;
-	flagBone->h = 200;
-	flagBone->originX = 100;
-	flagBone->originY = 100;
-	flag->root = flagBone;
-
-	GameObject* finishFlag = new GameObject();
-	finishFlag->y = 350;
-	finishFlag->x = 3000;
-	finishFlag->sizeX = 200;
-	finishFlag->sizeY = 200;
-	finishFlag->isSolid = false;
-	finishFlag->character = flag;
-	finishFlag->isCollectible = true;
-	finishFlag->isFinish = true;
-	worldObjects.push_back(finishFlag);
-
-
-
-
 
 }
 
@@ -603,10 +459,10 @@ void initCharacter() {
 
 
 	walk = new Animation();
-	createAnimationFromJson(walk, "Run", character);
+	Animation::createAnimationFromJson(walk, "Run", character);
 
 	stand = new Animation();
-	createAnimationFromJson(stand, "Stand", character);
+	Animation::createAnimationFromJson(stand, "Stand", character);
 
 
 
@@ -684,31 +540,17 @@ void loadTextures() {
 
 
 void sim() {
-	if(!paused && !titleScreen && !gameOver) {
 
-		for(auto* gobj : worldObjects) {
-			if(gobj->gravity) {
-				gobj->applyForce(0.0f, 980.0f * gobj->mass);
-			}
-			gobj->updateGameObject(dt, worldObjects);
+	/*
+	for(auto* gobj : worldObjects) {
+		if(gobj->gravity) {
+			gobj->applyForce(0.0f, 980.0f * gobj->mass);
 		}
-
-		if(mainCharacter->win && !win && !win) {
-			Mix_PlayChannel(-1, winSFX, 0);
-			win = true;
-		}
-
-		gameTimer -= dt;
-
-		if(gameTimer <= 0 && !gameOver && !win) {
-
-			Mix_PlayChannel(-1, gameOverSFX, 0);
-
-			gameOver = true;
-		}
-
+		gobj->updateGameObject(dt, worldObjects);
 	}
+	*/
 
+	physicsEngine->update(dt);
 
 }
 
@@ -722,10 +564,6 @@ void onSpecialKeyPress(int key, int x, int y) {
 			mainCharacter->vx = 300;
 			break;
 		case GLUT_KEY_UP:
-			if(mainCharacter->grounded) {
-				Mix_PlayChannel(-1, jumpSFX, 0);
-				mainCharacter->vy = -700;
-			}
 			break;
 		case GLUT_KEY_DOWN:
 			//mainCharacter->vy = 100;
@@ -768,7 +606,6 @@ void onKeyDown(unsigned char key, int x, int y) {
 		case 32:
 			if(mainCharacter->grounded) {
 				mainCharacter->vy = -700;
-				Mix_PlayChannel(-1, jumpSFX, 0);
 			}
 			break;
 		case 'a':
@@ -778,16 +615,9 @@ void onKeyDown(unsigned char key, int x, int y) {
 			mainCharacter->vx = 300;
 			break;
 		case 27: //esc
-			if(paused) {
-				Mix_ResumeMusic();
-			}
-			else
-				Mix_PauseMusic();
-			paused = !paused;
-
+			break;
 		case 13: //enter
-			titleScreen = false;
-			gameOver = false;
+			break;
 	}
 }
 
@@ -827,11 +657,12 @@ void init(void) {
 	worldObjects = std::vector<GameObject*>();
 
 	initGameObjects();
+
+	
+	physicsEngine = new PhysicsEngine(worldObjects);
+
 	
 
-	jumpSFX = Mix_LoadWAV("Sound/Jump.wav");
-	winSFX = Mix_LoadWAV("Sound/Win.wav");
-	gameOverSFX = Mix_LoadWAV("Sound/GameOver.wav");
 
 	//music
 	Mix_Music* music = NULL;
