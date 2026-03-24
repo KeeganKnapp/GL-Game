@@ -8,14 +8,10 @@
 #include "Components/TransformComponent.h"
 #include "Rigging/Character.h"
 
-// Forward declarations
 class Character;
 
 class GameObject {
 public:
-    // =========================
-    // COMPONENT SYSTEM
-    // =========================
     std::vector<std::unique_ptr<Component>> components;
 
     template<typename T, typename... Args>
@@ -78,7 +74,7 @@ public:
     void drawGameObject(GameObject* parameters);
 
     void moveGameObject(float dx, float dy, std::vector<GameObject*> wo);
-    void updateGameObject(float dt, std::vector<GameObject*> wo);
+//    void updateGameObject(float dt, std::vector<GameObject*> wo);
 
     void drawHitBox();
 

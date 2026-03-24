@@ -18,15 +18,13 @@
 #define WIN_H 2000
 #define WIN_W 3000
 
+
 float cameraX = 0;
 float cameraY = 0;
 
-bool paused = false;
-float gameTimer = 20;
 
 int frame = 0;
 bool displayAxes = false;
-bool showScene = true;
 
 Character* character;
 Animation* stand;
@@ -35,6 +33,7 @@ GameObject* mainCharacter;
 
 
 PhysicsEngine * physicsEngine;
+PhysicsComponent * pcmain;
 
 std::vector<GameObject*> worldObjects;
 
@@ -145,11 +144,11 @@ void display() {
 		//	tempHead->rotation += 1.0f;
 		//
 
-		if(walk && mainCharacter->vx != 0) {
+		if(walk && pcmain->velocity.x != 0) {
 			walk->update(0.1f);
 			walk->applyKeyframe();
 		}
-		else if(stand && mainCharacter->vx == 0) {
+		else if(stand && pcmain->velocity.x == 0) {
 			stand->update(0.1f);
 			stand->applyKeyframe();
 		}
@@ -161,15 +160,15 @@ void display() {
 			gameObject->drawHitBox();
 		}
 
+		mainCharacter->character->moveCharacter(mainCharacter->transform->pos.x, mainCharacter->transform->pos.y);
+
+
+
 		cameraX = mainCharacter->transform->pos.x;
 		cameraY = mainCharacter->transform->pos.y;
 		//animation->update(0.1f);
 		//animation->applyKeyframe();
 
-
-		if(paused) {
-			drawText(cameraX- WIN_W/4, cameraY+400, "Paused");
-		}
 
 	glutSwapBuffers();
 }
@@ -201,7 +200,7 @@ void initGameObjects() {
 	mainCharacter->gravity = true;
 	mainCharacter->character = character;
 	mainCharacter->transform->pos.x = -300;
-	PhysicsComponent* pcmain = mainCharacter->addComponent<PhysicsComponent>();
+	pcmain = mainCharacter->addComponent<PhysicsComponent>();
 	pcmain->useGravity = true;
 	//character->y = (mainCharacter->y) - mainCharacter->sizeY/4;
 	//character->y -= 80;
@@ -558,10 +557,11 @@ void sim() {
 void onSpecialKeyPress(int key, int x, int y) {
 	switch (key) {
 		case GLUT_KEY_LEFT:
-			mainCharacter->vx = -300;
+			//mainCharacter->vx = -300;
+			pcmain->velocity.x = -300;
 			break;
 		case GLUT_KEY_RIGHT:
-			mainCharacter->vx = 300;
+			pcmain->velocity.x = 300;
 			break;
 		case GLUT_KEY_UP:
 			break;
@@ -575,10 +575,10 @@ void onSpecialKeyPress(int key, int x, int y) {
 void onSpecialUp(int key, int x, int y) {
 	switch (key) {
 		case GLUT_KEY_LEFT:
-			mainCharacter->vx = 0;
+			pcmain->velocity.x = 0;
 			break;
 		case GLUT_KEY_RIGHT:
-			mainCharacter->vx = 0;
+			pcmain->velocity.x = 0;
 			break;
 		case GLUT_KEY_UP:
 			//mainCharacter->vy = 0;
@@ -593,26 +593,26 @@ void onSpecialUp(int key, int x, int y) {
 void onKeyUp(unsigned char key, int x, int y) {
 	switch(key) {
 		case 'a':
-			mainCharacter->vx = 0;
+			pcmain->velocity.x = 0;
 			break;
 		case 'd':
-			mainCharacter->vx = 0;
+			pcmain->velocity.x = 0;
 			break;
 	}
 }
 
 void onKeyDown(unsigned char key, int x, int y) {
 	switch(key) {
-		case 32:
-			if(mainCharacter->grounded) {
-				mainCharacter->vy = -700;
+		case 32: //space
+			if(pcmain->grounded) {
+				pcmain->velocity.y = -700;
 			}
 			break;
 		case 'a':
-			mainCharacter->vx = -300;
+			pcmain->velocity.x = -300;
 			break;
 		case 'd':
-			mainCharacter->vx = 300;
+			pcmain->velocity.x = 300;
 			break;
 		case 27: //esc
 			break;

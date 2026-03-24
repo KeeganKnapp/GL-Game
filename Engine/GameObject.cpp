@@ -105,7 +105,7 @@ void GameObject::drawGameObject(GameObject* parameters)
 
 }
 
-
+/*
 void GameObject::moveGameObject(float dx, float dy, vector<GameObject*> wo) {
 	float cx = transform->pos.x + dx;
 	float cy = transform->pos.y + dy;
@@ -150,6 +150,7 @@ void GameObject::moveGameObject(float dx, float dy, vector<GameObject*> wo) {
 	if (character != nullptr)
 		character->moveCharacter(transform->pos.x, transform->pos.y);
 }
+*/
 
 void GameObject::drawHitBox() {
 		if(!destroyed) {
@@ -178,6 +179,7 @@ void GameObject::drawHitBox() {
 		}
 	}
 
+/*
 void GameObject::updateGameObject(float dt, vector<GameObject*> wo) {
 	grounded = false;
 
@@ -205,6 +207,7 @@ void GameObject::updateGameObject(float dt, vector<GameObject*> wo) {
 	fx = 0.0f;
 	fy = 0.0f;
 }
+*/
 
 void GameObject::applyForce(float forceX, float forceY) {
 	fx += forceX;
