@@ -20,7 +20,6 @@ public:
 
 	void drawBone();
 	void collectBones(std::vector<Bone*>& boneList);
-	void translateBone(float dx, float dy);
 	void transformRecursive(glm::mat4 parentTransformation);
 	void rotateBone(float angle);
 	

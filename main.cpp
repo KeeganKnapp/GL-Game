@@ -10,6 +10,7 @@
 #include "Engine/PhysicsEngine.h"
 #include "Rigging/Character.h"
 #include "Rigging/Animation.h"
+#include "Rendering/RenderEngine.h"
 #include "Rigging/Bone.h"
 #include <string>
 
@@ -22,6 +23,7 @@
 float cameraX = 0;
 float cameraY = 0;
 
+Bone* mainRootBone;
 
 int frame = 0;
 bool displayAxes = false;
@@ -34,6 +36,9 @@ GameObject* mainCharacter;
 
 PhysicsEngine * physicsEngine;
 PhysicsComponent * pcmain;
+
+RenderEngine * renderEngine;
+CharacterRendererComponent * rendermain;
 
 std::vector<GameObject*> worldObjects;
 
@@ -136,14 +141,7 @@ void display() {
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
-		//float currentTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
-		//deltaTime = currentTime - lastTime;
-		//lastTime = currentTime;
-
-		//if(tempHead)
-		//	tempHead->rotation += 1.0f;
-		//
-
+		//temp animation system
 		if(walk && pcmain->velocity.x != 0) {
 			walk->update(0.1f);
 			walk->applyKeyframe();
@@ -153,21 +151,14 @@ void display() {
 			stand->applyKeyframe();
 		}
 
-		drawAxes();	
+		
+		//drawAxes();	
 
-		for(auto* gameObject : worldObjects) {
-			gameObject->drawGameObject(gameObject);
-			gameObject->drawHitBox();
-		}
-
-		mainCharacter->character->moveCharacter(mainCharacter->transform->pos.x, mainCharacter->transform->pos.y);
-
+		renderEngine->update(dt);
 
 
 		cameraX = mainCharacter->transform->pos.x;
 		cameraY = mainCharacter->transform->pos.y;
-		//animation->update(0.1f);
-		//animation->applyKeyframe();
 
 
 	glutSwapBuffers();
@@ -197,24 +188,22 @@ void initGameObjects() {
 	mainCharacter = new GameObject();
 	mainCharacter-> transform->scale.x = 120;
 	mainCharacter-> transform->scale.y = 300;
-	mainCharacter->gravity = true;
-	mainCharacter->character = character;
 	mainCharacter->transform->pos.x = -300;
+
 	pcmain = mainCharacter->addComponent<PhysicsComponent>();
 	pcmain->useGravity = true;
-	//character->y = (mainCharacter->y) - mainCharacter->sizeY/4;
-	//character->y -= 80;
+
+	rendermain = mainCharacter->addComponent<CharacterRendererComponent>(mainRootBone);
+
 	worldObjects.push_back(mainCharacter);
 
 	GameObject* floor = new GameObject();
-	floor->colorR = 0;
-	floor->colorG = 0;
-	floor->colorB = 0;
 	floor->transform->pos.y = 500;
 	floor->transform->scale.x = 10000;
 	floor->transform->scale.y = 100;
 	floor->isSolid = true;
 	floor->texID = 9;
+	auto* floorRender = floor->addComponent<RendererComponent>(9);
 	worldObjects.push_back(floor);
 
 
@@ -228,6 +217,7 @@ void initGameObjects() {
 	platform0->transform->scale.y = 100;
 	platform0->isSolid = true;
 	platform0->texID = 9;
+	auto* platform0render = platform0->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform0);
 
 	GameObject* platform1 = new GameObject();
@@ -235,8 +225,7 @@ void initGameObjects() {
 	platform1->transform->pos.y = 600;
 	platform1->transform->scale.x = 300;
 	platform1->transform->scale.y = 100;
-	platform1->isSolid = true;
-	platform1->texID = 9;
+	auto* platform1render = platform1->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform1);
 
 	GameObject* platform2 = new GameObject();
@@ -244,8 +233,7 @@ void initGameObjects() {
 	platform2->transform->pos.y = 1100;
 	platform2->transform->scale.x = 300;
 	platform2->transform->scale.y = 100;
-	platform2->isSolid = true;
-	platform2->texID = 9;
+	auto* platform2render = platform2->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform2);
 
 	GameObject* platform3 = new GameObject();
@@ -253,8 +241,7 @@ void initGameObjects() {
 	platform3->transform->pos.y = 2000;
 	platform3->transform->scale.x = 1000;
 	platform3->transform->scale.y = 100;
-	platform3->isSolid = true;
-	platform3->texID = 9;
+	auto* platform3render = platform3->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform3);
 
 	GameObject* wall = new GameObject();
@@ -262,9 +249,10 @@ void initGameObjects() {
 	wall->transform->pos.x = 2600;
 	wall->transform->scale.x = 100;
 	wall->transform->scale.y = 1000;
-	wall->isSolid = true;
-	wall->texID = 9;
+	auto* wallrender = wall->addComponent<RendererComponent>(9);
 	worldObjects.push_back(wall);
+
+
 
 }
 
@@ -282,6 +270,8 @@ void initCharacter() {
 	character->root = root;
 */
 
+
+
 	Bone* root = new Bone();
 	root->name = "root";
 	root->w = 100;
@@ -290,6 +280,8 @@ void initCharacter() {
 	root->originY = 50;
 	root->pivotX = 0;
 	root->pivotY = 50;
+
+	mainRootBone = root;
 
 
 	Bone* torso = new Bone();
@@ -661,7 +653,7 @@ void init(void) {
 	
 	physicsEngine = new PhysicsEngine(worldObjects);
 
-	
+	renderEngine = new RenderEngine(worldObjects);
 
 
 	//music

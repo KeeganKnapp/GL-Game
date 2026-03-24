@@ -24,6 +24,8 @@ public:
         T* ptr = comp.get();
         components.emplace_back(std::move(comp));
 
+	ptr->start();
+
         return ptr;
     }
 

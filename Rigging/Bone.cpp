@@ -53,16 +53,6 @@ void Bone::transformRecursive(glm::mat4 parentTransformation) {
 
 
 
-
-
-void Bone::translateBone(float dx, float dy) {
-	this->pivotX += dx;
-	this->pivotY += dy;
-	for (Bone* child : this->children) {
-		child->translateBone(dx, dy);
-	}
-}
-
 void Bone::rotateBone(float angle) {
 	this->rotation = angle;
 }
