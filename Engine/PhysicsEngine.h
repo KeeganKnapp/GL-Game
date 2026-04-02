@@ -98,6 +98,9 @@ class PhysicsEngine {
 
 	Collision checkCollision(GameObject* one, glm::vec2 newPos, GameObject* two) // AABB - AABB collision
 	{
+		if(!two->isSolid) {
+			return Collision{.hit = false};
+		}
 		//for now we use the scale of the object as the collision box
 		//no check for solidity or if other has physics component on it
 		//

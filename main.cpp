@@ -1,11 +1,15 @@
 #include <GL/glut.h>
 #include <GL/freeglut.h>
 #include <stdio.h>
+#include <queue>
 #include <FreeImage.h>
 #include <iostream>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include "Engine/GameObject.h"
+#include "Windows/GameWindow.h"
+#include "Windows/Window.h"
+#include "Windows/EditorWindow.h"
 #include "Components/PhysicsComponent.h"
 #include "Engine/PhysicsEngine.h"
 #include "Rigging/Character.h"
@@ -25,6 +29,9 @@ float cameraY = 0;
 
 Bone* mainRootBone;
 
+GameWindow* gameWindow;
+EditorWindow* hierarchy;
+
 int frame = 0;
 bool displayAxes = false;
 
@@ -34,11 +41,17 @@ Animation* walk;
 GameObject* mainCharacter;
 
 
+std::queue<std::tuple<glm::vec2, int, int>> mouseClicks;
+
+glm::vec2 mouse;
+
 PhysicsEngine * physicsEngine;
 PhysicsComponent * pcmain;
 
 RenderEngine * renderEngine;
 CharacterRendererComponent * rendermain;
+
+CameraComponent* cam;
 
 std::vector<GameObject*> worldObjects;
 
@@ -128,6 +141,7 @@ void drawAxes() {
 	glDisable(GL_TEXTURE_2D);
 }
 
+/*
 void display() {
 	glBindTexture(GL_TEXTURE_2D, texID[frame]);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -163,6 +177,32 @@ void display() {
 
 	glutSwapBuffers();
 }
+*/
+
+void display() {
+	glBindTexture(GL_TEXTURE_2D, texID[frame]);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	/*
+	glOrtho(
+		WIN_W/2,	WIN_W/2,      //left, right
+	 	WIN_H/2,	WIN_H/2,	//bottom, top
+		-1,	1	    				//near, far
+	);
+	*/
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+
+	gameWindow->render({WIN_W, WIN_H});
+	hierarchy->render({WIN_W, WIN_H});
+
+
+
+	glutSwapBuffers();
+
+}
 
 
 
@@ -188,7 +228,7 @@ void initGameObjects() {
 	mainCharacter = new GameObject();
 	mainCharacter-> transform->scale.x = 120;
 	mainCharacter-> transform->scale.y = 300;
-	mainCharacter->transform->pos.x = -300;
+	mainCharacter->transform->pos.x = 0;
 
 	pcmain = mainCharacter->addComponent<PhysicsComponent>();
 	pcmain->useGravity = true;
@@ -196,6 +236,11 @@ void initGameObjects() {
 	rendermain = mainCharacter->addComponent<CharacterRendererComponent>(mainRootBone);
 
 	worldObjects.push_back(mainCharacter);
+
+	GameObject* cameraObj = new GameObject();
+	cam = cameraObj->addComponent<CameraComponent>();
+	cam->pos = {0.0f, 0.0f};
+	worldObjects.push_back(cameraObj);
 
 	GameObject* floor = new GameObject();
 	floor->transform->pos.y = 500;
@@ -208,9 +253,6 @@ void initGameObjects() {
 
 
 	GameObject* platform0 = new GameObject();
-	platform0->colorR = 0;
-	platform0->colorG = 0;
-	platform0->colorB = 0;
 	platform0->transform->pos.x = 300;
 	platform0->transform->pos.y = 100;
 	platform0->transform->scale.x = 300;
@@ -225,6 +267,7 @@ void initGameObjects() {
 	platform1->transform->pos.y = 600;
 	platform1->transform->scale.x = 300;
 	platform1->transform->scale.y = 100;
+	platform1->texID = 9;
 	auto* platform1render = platform1->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform1);
 
@@ -233,6 +276,7 @@ void initGameObjects() {
 	platform2->transform->pos.y = 1100;
 	platform2->transform->scale.x = 300;
 	platform2->transform->scale.y = 100;
+	platform2->texID = 9;
 	auto* platform2render = platform2->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform2);
 
@@ -241,6 +285,7 @@ void initGameObjects() {
 	platform3->transform->pos.y = 2000;
 	platform3->transform->scale.x = 1000;
 	platform3->transform->scale.y = 100;
+	platform3->texID = 9;
 	auto* platform3render = platform3->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform3);
 
@@ -249,11 +294,10 @@ void initGameObjects() {
 	wall->transform->pos.x = 2600;
 	wall->transform->scale.x = 100;
 	wall->transform->scale.y = 1000;
+	wall->texID = 9;
+	wall->isSolid = true;
 	auto* wallrender = wall->addComponent<RendererComponent>(9);
 	worldObjects.push_back(wall);
-
-
-
 }
 
 void initCharacter() {
@@ -531,20 +575,174 @@ void loadTextures() {
 
 
 void sim() {
-
-	/*
-	for(auto* gobj : worldObjects) {
-		if(gobj->gravity) {
-			gobj->applyForce(0.0f, 980.0f * gobj->mass);
-		}
-		gobj->updateGameObject(dt, worldObjects);
-	}
-	*/
-
+		
+	cam->pos = mainCharacter->transform->pos;
 	physicsEngine->update(dt);
+
+	if(mouseClicks.size() > 0) {
+		std::tuple<glm::vec2, int, int> mouseClick = mouseClicks.front();
+		mouseClicks.pop();
+		hierarchy->onClick(mouseClick);
+	}
+
+	hierarchy->update(dt, mouse);
 
 }
 
+
+
+
+
+void init(void) {
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glClearColor(1.0, 1.0, 1.0, 1.0); // clear the window screen
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	glOrtho(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0);
+
+	if(SDL_Init(SDL_INIT_AUDIO) < 0) {
+		printf("Failed to initialize SDL: %s\n", SDL_GetError());
+		return;
+	}
+
+	// Initialize SDL_mixer
+	if (Mix_Init(MIX_INIT_MP3) < 0) {
+		std::cout << "Could not initialize mixer" << std::endl;
+	}
+
+	if(Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
+		printf("Failed to initialize SDL_mixer: %s\n", Mix_GetError());
+		SDL_Quit();
+		return;
+	}
+
+
+
+
+	//load textures
+	FreeImage_Initialise();
+	loadTextures();
+
+	//load character bones with textures
+	initCharacter();
+
+	worldObjects = std::vector<GameObject*>();
+
+	initGameObjects();
+
+
+
+	
+	physicsEngine = new PhysicsEngine(worldObjects);
+
+	renderEngine = new RenderEngine(worldObjects);
+
+	gameWindow = new GameWindow({{0.25f, 0.25f}, {0.5f, 0.5f}}, worldObjects, renderEngine);
+	hierarchy = new EditorWindow({{0.0f, 0.0f}, {0.25f, 1.0f}});
+	
+	//struct with label, vec2 pos, vec2 size, callback function
+	/*
+	UIButton testButton;
+	testButton.label = "Fuck";
+	testButton.bounds = {{0.1f, 0.1f}, {0.15f, 0.2f}};
+	testButton.onClick = nextTrack;
+	*/
+
+/*
+	UIContainer uiCont;
+	uiCont.label = "ContainerFuck";
+	uiCont.bounds = {{0.02f, 0.25f}, {0.96f, 0.5f}};
+
+	
+	UIExpansionPanel* exp1 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
+	exp1->setColor({1.0, 0.0, 0.0});
+
+	UIExpansionPanel* exp2 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
+	exp2->setColor({1.0, 0.0, 0.0});
+
+	UIExpansionPanel* exp3 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
+	exp3->setColor({1.0, 0.0, 0.0});
+
+	UIExpansionPanel* exp4 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
+	exp4->setColor({1.0, 0.0, 0.0});
+
+
+
+
+
+
+
+	UIElement* el1 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el2 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el3 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el4 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el5 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el6 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el7 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+	UIElement* el8 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
+
+	exp1->addElement(el1);
+	exp1->addElement(el2);
+
+	exp2->addElement(el3);
+	exp2->addElement(el4);
+
+	exp3->addElement(el5);
+	exp3->addElement(el6);
+
+	exp4->addElement(el7);
+	exp4->addElement(el8);
+
+	uiCont.elements.push_back(exp1);
+	uiCont.elements.push_back(exp2);
+	uiCont.elements.push_back(exp3);
+	uiCont.elements.push_back(exp4);
+
+	hierarchy->containers.push_back(uiCont);
+*/
+
+
+	renderEngine->start();
+
+	//music
+	Mix_Music* music = NULL;
+	int song = rand() % 3 + 1; 
+	switch (song) {
+		case 1:
+			music = Mix_LoadMUS("Sound/1.mp3");
+			break;
+		case 2:
+			music = Mix_LoadMUS("Sound/2.mp3");
+			break;
+		case 3:
+			music = Mix_LoadMUS("Sound/3.mp3");
+			break;
+	}
+
+	if (!music) {
+		printf("Failed to load music: %s\n", Mix_GetError());
+		Mix_CloseAudio();
+		SDL_Quit();
+		return;
+	}
+	
+	nextTrack();
+}
+
+void timer(int v)
+{
+	float frameTime = 0.01667f;
+	accumulator += frameTime;
+
+	while (accumulator >= dt) {
+		sim();
+		accumulator -= dt;
+	}
+
+	glutPostRedisplay();
+	glutTimerFunc(10, timer, v); 
+}
 
 void onSpecialKeyPress(int key, int x, int y) {
 	switch (key) {
@@ -613,86 +811,27 @@ void onKeyDown(unsigned char key, int x, int y) {
 	}
 }
 
-
-void init(void) {
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glClearColor(1.0, 1.0, 1.0, 1.0); // clear the window screen
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	glOrtho(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0);
-
-	if(SDL_Init(SDL_INIT_AUDIO) < 0) {
-		printf("Failed to initialize SDL: %s\n", SDL_GetError());
-		return;
-	}
-
-	// Initialize SDL_mixer
-	if (Mix_Init(MIX_INIT_MP3) < 0) {
-		std::cout << "Could not initialize mixer" << std::endl;
-	}
-
-	if(Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-		printf("Failed to initialize SDL_mixer: %s\n", Mix_GetError());
-		SDL_Quit();
-		return;
-	}
-
-
-	//load textures
-	FreeImage_Initialise();
-	loadTextures();
-
-	//load character bones with textures
-	initCharacter();
-
-	worldObjects = std::vector<GameObject*>();
-
-	initGameObjects();
-
-	
-	physicsEngine = new PhysicsEngine(worldObjects);
-
-	renderEngine = new RenderEngine(worldObjects);
-
-
-	//music
-	Mix_Music* music = NULL;
-	int song = rand() % 3 + 1; 
-	switch (song) {
-		case 1:
-			music = Mix_LoadMUS("Sound/1.mp3");
-			break;
-		case 2:
-			music = Mix_LoadMUS("Sound/2.mp3");
-			break;
-		case 3:
-			music = Mix_LoadMUS("Sound/3.mp3");
-			break;
-	}
-
-	if (!music) {
-		printf("Failed to load music: %s\n", Mix_GetError());
-		Mix_CloseAudio();
-		SDL_Quit();
-		return;
-	}
-	
-	nextTrack();
+void mouseDragCallback(int x, int y) {
+	mouse.x = x;
+	mouse.y = glutGet(GLUT_WINDOW_HEIGHT) - y;
+	//printf("Mouse drag at: %f, %f\n", mouse.x, mouse.y);
 }
 
-void timer(int v)
-{
-	float frameTime = 0.01667f;
-	accumulator += frameTime;
+void mouseMoveCallback(int x, int y) {
+	mouse.x = x;
+	mouse.y = glutGet(GLUT_WINDOW_HEIGHT) - y;
 
-	while (accumulator >= dt) {
-		sim();
-		accumulator -= dt;
-	}
+    	//printf("Mouse move: %f, %f\n", mouse.x, mouse.y);
+	//printf("Window height: %d\n", glutGet(GLUT_WINDOW_HEIGHT));
+}
 
-	glutPostRedisplay();
-	glutTimerFunc(10, timer, v); 
+void mouseCallback(int button, int state, int x, int y) {
+	int actualY = glutGet(GLUT_WINDOW_HEIGHT) - y;
+	mouse.x = x;
+	mouse.y = actualY;
+
+	mouseClicks.push(std::tuple(glm::vec2(x,actualY), button, state));
+    //printf("Mouse (OpenGL coords): %d, %d\n", *mouseX, *mouseY);
 }
 
 
@@ -710,6 +849,9 @@ int main(int argc, char** argv) {
 	glutSpecialUpFunc(onSpecialUp);
 	glutKeyboardFunc(onKeyDown);
 	glutKeyboardUpFunc(onKeyUp);
+	glutMouseFunc(mouseCallback);
+	glutPassiveMotionFunc(mouseMoveCallback);
+	glutMotionFunc(mouseDragCallback);
 
 	glutDisplayFunc(display);                        
 	glutMainLoop();                                  
