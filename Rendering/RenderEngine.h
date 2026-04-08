@@ -35,7 +35,11 @@ class RenderEngine {
 		glMatrixMode(GL_MODELVIEW);
 		glLoadIdentity();
 
+		if(!camera) return;
+
 		glTranslatef(-camera->pos.x, -camera->pos.y, 0.0f);
+
+		if(worldObjects.empty()) return;
 
 		for (GameObject* obj : worldObjects) {
 			auto* transform = obj->getComponent<TransformComponent>();	

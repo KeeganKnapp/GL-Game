@@ -3,6 +3,7 @@
 #include <vector>
 #include <memory>
 #include <type_traits>
+#include <string>
 
 #include "Engine/Component.h"
 #include "Components/TransformComponent.h"
@@ -13,6 +14,7 @@ class Character;
 class GameObject {
 public:
     std::vector<std::unique_ptr<Component>> components;
+    std::string name; 
 
     template<typename T, typename... Args>
     T* addComponent(Args&&... args) {
@@ -37,6 +39,14 @@ public:
             }
         }
         return nullptr;
+    }
+
+    vector<Component*> getAllComponents() {
+	vector<Component*> comps;
+	for (auto& comp : components) {
+	    comps.push_back(comp.get());
+	}
+	return comps;
     }
 
     TransformComponent* transform = nullptr;

@@ -19,4 +19,17 @@ class CameraComponent : public Component {
 		pos = ownerTransform->pos;	
 	}
 
+
+	UIDefinition getUI() override {
+		return {
+			UIElementType::ExpansionPanel,
+			"Camera",
+			{
+				{UIElementType::Element, "Position: (" + std::to_string(pos.x) + ", " + std::to_string(pos.y) + ")"},
+				{UIElementType::Element, "Scale: (" + std::to_string(scale.x) + ", " + std::to_string(scale.y) + ")"},
+				{UIElementType::Element, "Rotation: " + std::to_string(rotation)}
+			}
+		};
+	}
+
 };

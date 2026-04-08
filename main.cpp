@@ -13,8 +13,10 @@
 #include "Components/PhysicsComponent.h"
 #include "Engine/PhysicsEngine.h"
 #include "Rigging/Character.h"
+#include "registry.h"
 #include "Rigging/Animation.h"
 #include "Rendering/RenderEngine.h"
+#include "ui.h"
 #include "Rigging/Bone.h"
 #include <string>
 
@@ -31,9 +33,18 @@ Bone* mainRootBone;
 
 GameWindow* gameWindow;
 EditorWindow* hierarchy;
+EditorWindow* inspector;
+EditorWindow* resources;
 
 int frame = 0;
 bool displayAxes = false;
+
+using ObjectID = unsigned int;
+using WindowID = unsigned int;
+
+Registry<GameObject, ObjectID> gameObjects;
+Registry<Window, WindowID> windows;
+
 
 Character* character;
 Animation* stand;
@@ -41,9 +52,13 @@ Animation* walk;
 GameObject* mainCharacter;
 
 
+GameObject* selectedObject;
+
 std::queue<std::tuple<glm::vec2, int, int>> mouseClicks;
 
 glm::vec2 mouse;
+
+UIFactory& uiFactory = UIFactory::instance();
 
 PhysicsEngine * physicsEngine;
 PhysicsComponent * pcmain;
@@ -141,43 +156,6 @@ void drawAxes() {
 	glDisable(GL_TEXTURE_2D);
 }
 
-/*
-void display() {
-	glBindTexture(GL_TEXTURE_2D, texID[frame]);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	glOrtho(
-		cameraX - WIN_W/2,	cameraX + WIN_W/2,      //left, right
-	 	cameraY + WIN_H/2,	cameraY - WIN_H/2,	//bottom, top
-		-1,	1	    				//near, far
-	);
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-		//temp animation system
-		if(walk && pcmain->velocity.x != 0) {
-			walk->update(0.1f);
-			walk->applyKeyframe();
-		}
-		else if(stand && pcmain->velocity.x == 0) {
-			stand->update(0.1f);
-			stand->applyKeyframe();
-		}
-
-		
-		//drawAxes();	
-
-		renderEngine->update(dt);
-
-
-		cameraX = mainCharacter->transform->pos.x;
-		cameraY = mainCharacter->transform->pos.y;
-
-
-	glutSwapBuffers();
-}
-*/
 
 void display() {
 	glBindTexture(GL_TEXTURE_2D, texID[frame]);
@@ -197,6 +175,8 @@ void display() {
 
 	gameWindow->render({WIN_W, WIN_H});
 	hierarchy->render({WIN_W, WIN_H});
+	inspector->render({WIN_W, WIN_H});
+	resources->render({WIN_W, WIN_H});
 
 
 
@@ -229,6 +209,7 @@ void initGameObjects() {
 	mainCharacter-> transform->scale.x = 120;
 	mainCharacter-> transform->scale.y = 300;
 	mainCharacter->transform->pos.x = 0;
+	mainCharacter->name = "mainCharacter";
 
 	pcmain = mainCharacter->addComponent<PhysicsComponent>();
 	pcmain->useGravity = true;
@@ -237,6 +218,7 @@ void initGameObjects() {
 
 	worldObjects.push_back(mainCharacter);
 
+	/*
 	GameObject* cameraObj = new GameObject();
 	cam = cameraObj->addComponent<CameraComponent>();
 	cam->pos = {0.0f, 0.0f};
@@ -247,10 +229,10 @@ void initGameObjects() {
 	floor->transform->scale.x = 10000;
 	floor->transform->scale.y = 100;
 	floor->isSolid = true;
+	floor->name = "floor";
 	floor->texID = 9;
 	auto* floorRender = floor->addComponent<RendererComponent>(9);
 	worldObjects.push_back(floor);
-
 
 	GameObject* platform0 = new GameObject();
 	platform0->transform->pos.x = 300;
@@ -298,6 +280,7 @@ void initGameObjects() {
 	wall->isSolid = true;
 	auto* wallrender = wall->addComponent<RendererComponent>(9);
 	worldObjects.push_back(wall);
+	*/
 }
 
 void initCharacter() {
@@ -576,15 +559,19 @@ void loadTextures() {
 
 void sim() {
 		
-	cam->pos = mainCharacter->transform->pos;
+	//cam->pos = mainCharacter->transform->pos;
+
 	physicsEngine->update(dt);
 
 	if(mouseClicks.size() > 0) {
 		std::tuple<glm::vec2, int, int> mouseClick = mouseClicks.front();
 		mouseClicks.pop();
 		hierarchy->onClick(mouseClick);
+		inspector->onClick(mouseClick);
 	}
 
+
+	inspector->update(dt, mouse);
 	hierarchy->update(dt, mouse);
 
 }
@@ -619,7 +606,6 @@ void init(void) {
 
 
 
-
 	//load textures
 	FreeImage_Initialise();
 	loadTextures();
@@ -638,8 +624,10 @@ void init(void) {
 
 	renderEngine = new RenderEngine(worldObjects);
 
-	gameWindow = new GameWindow({{0.25f, 0.25f}, {0.5f, 0.5f}}, worldObjects, renderEngine);
-	hierarchy = new EditorWindow({{0.0f, 0.0f}, {0.25f, 1.0f}});
+	gameWindow = new GameWindow({{0.25f, 0.3f}, {0.5f, 0.5f}}, worldObjects, renderEngine);
+	hierarchy = new EditorWindow({{0.0f, 0.0f}, {0.25f, 0.8f}});
+	inspector = new EditorWindow({{0.75f, 0.0f}, {0.21f, 0.8f}});
+	resources = new EditorWindow({{0.25f, 0.0f}, {0.5f, 0.3f}});
 	
 	//struct with label, vec2 pos, vec2 size, callback function
 	/*
@@ -647,61 +635,31 @@ void init(void) {
 	testButton.label = "Fuck";
 	testButton.bounds = {{0.1f, 0.1f}, {0.15f, 0.2f}};
 	testButton.onClick = nextTrack;
-	*/
-
-/*
-	UIContainer uiCont;
-	uiCont.label = "ContainerFuck";
-	uiCont.bounds = {{0.02f, 0.25f}, {0.96f, 0.5f}};
-
-	
-	UIExpansionPanel* exp1 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
-	exp1->setColor({1.0, 0.0, 0.0});
-
-	UIExpansionPanel* exp2 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
-	exp2->setColor({1.0, 0.0, 0.0});
-
-	UIExpansionPanel* exp3 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
-	exp3->setColor({1.0, 0.0, 0.0});
-
-	UIExpansionPanel* exp4 = new UIExpansionPanel("Test", {{0.05f, 0.85f},{0.9f, 0.05f}});
-	exp4->setColor({1.0, 0.0, 0.0});
-
-
-
-
-
-
-
-	UIElement* el1 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el2 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el3 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el4 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el5 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el6 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el7 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-	UIElement* el8 = new UIElement("Penis", {{0.0f, 0.0f},{0.1f,0.1f}});
-
-	exp1->addElement(el1);
-	exp1->addElement(el2);
-
-	exp2->addElement(el3);
-	exp2->addElement(el4);
-
-	exp3->addElement(el5);
-	exp3->addElement(el6);
-
-	exp4->addElement(el7);
-	exp4->addElement(el8);
-
-	uiCont.elements.push_back(exp1);
-	uiCont.elements.push_back(exp2);
-	uiCont.elements.push_back(exp3);
-	uiCont.elements.push_back(exp4);
-
-	hierarchy->containers.push_back(uiCont);
 */
 
+	UIContainer* uiCont = new UIContainer("Hierarchy", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
+	hierarchy->containers.push_back(uiCont);
+
+	UIContainer* inspectorCont = new UIContainer("Inspector", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
+	inspector->containers.push_back(inspectorCont);
+
+	UIContainer* resourcesCont = new UIContainer("Resources", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
+	resources->containers.push_back(resourcesCont);
+
+
+	UIElement* mainCharEl = uiFactory.createUIForGameObject(mainCharacter);	
+
+	inspectorCont->addElement(mainCharEl);
+	
+
+
+
+//	uiCont->elements.push_back(mainCharCont);
+
+//	inspectorCont->elements.push_back(mainCharCont);
+
+	
+	
 
 	renderEngine->start();
 
@@ -814,7 +772,7 @@ void onKeyDown(unsigned char key, int x, int y) {
 void mouseDragCallback(int x, int y) {
 	mouse.x = x;
 	mouse.y = glutGet(GLUT_WINDOW_HEIGHT) - y;
-	//printf("Mouse drag at: %f, %f\n", mouse.x, mouse.y);
+	printf("Mouse drag at: %f, %f\n", mouse.x, mouse.y);
 }
 
 void mouseMoveCallback(int x, int y) {
@@ -836,6 +794,7 @@ void mouseCallback(int button, int state, int x, int y) {
 
 
 int main(int argc, char** argv) {
+	
 	glutInit(&argc, argv);                          
 	glutInitDisplayMode(GLUT_RGB);    
 	glutInitWindowSize(WIN_W, WIN_H);                    

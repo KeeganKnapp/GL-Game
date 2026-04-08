@@ -26,6 +26,8 @@ class PhysicsEngine {
 
 
 	void applyPhysics(float dt) {
+		if(worldObjects.empty()) return;
+
 		for (GameObject* obj : worldObjects) {
 			auto* transform = obj->getComponent<TransformComponent>();
 			auto* physics = obj->getComponent<PhysicsComponent>();

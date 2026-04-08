@@ -11,7 +11,6 @@ add_executable(App
 	Rigging/Character.cpp
 	Rigging/Animation.cpp
 	Rigging/Character.cpp
-	nuklear.cpp
 )
 
 target_link_libraries(App PRIVATE SDL2 GL freeimage glut SDL2_mixer)

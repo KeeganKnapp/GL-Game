@@ -14,6 +14,16 @@ class CharacterRendererComponent : public Component {
 
 	}
 
+	UIDefinition getUI() override {
+		return {
+			UIElementType::ExpansionPanel,
+			"Character Renderer",
+			{
+				{UIElementType::Element, "Root Bone: " + (root ? root->name : "None")}
+			}
+		};
+	}
+
 
 	void render() {
 

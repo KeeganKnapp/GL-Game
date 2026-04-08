@@ -15,7 +15,15 @@ class RendererComponent : public Component {
 		ownerTransform = owner->getComponent<TransformComponent>();
 	}
 
-
+	UIDefinition getUI() override {
+		return {
+			UIElementType::ExpansionPanel,
+			"Renderer",
+			{
+				{UIElementType::Element, "Texture ID: " + std::to_string(texID)}
+			}
+		};
+	}
 
 	void render() {
 		glPushMatrix();

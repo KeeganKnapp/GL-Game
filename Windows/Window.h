@@ -2,7 +2,6 @@
 #include <GL/glut.h>
 #include <tuple>
 #include <GL/freeglut.h>
-#include "nuklear.h"
 
 
 #define NK_IMPLEMENTATION
@@ -33,6 +32,13 @@ public:
 
 	virtual void onClick(std::tuple<glm::vec2, int, int> mouseClick) {
 
+	}
+
+	virtual bool checkHover(glm::vec2 mouse) const {
+		return mouse.x >= pixelBounds.pos.x &&
+		mouse.x <= pixelBounds.pos.x + pixelBounds.scale.x &&
+		mouse.y >= pixelBounds.pos.y &&
+		mouse.y <= pixelBounds.pos.y + pixelBounds.scale.y;
 	}
 
 	virtual void render(glm::vec2 screenDim) {
