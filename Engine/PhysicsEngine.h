@@ -1,8 +1,11 @@
+#pragma once
 #include "GameObject.h"
 #include <glm/glm.hpp>
 #include <Engine/GameObject.h>
 #include <Components/PhysicsComponent.h>
+#include <unordered_map>
 #include <vector>
+#include "registry.h"
 
 struct Collision {
 	bool hit = false;
@@ -13,27 +16,69 @@ struct Collision {
 
 class PhysicsEngine {
 	public:
-		vector<GameObject*> worldObjects;
+		Registry<GameObject, ObjectID> gameObjects;
 		
 
-	PhysicsEngine(vector<GameObject*> worldObjects) {
-		this -> worldObjects = worldObjects;
-	}
 
 	void update(float dt) {
+		
 		applyPhysics(dt);
+
+
 	}
 
 
-	void applyPhysics(float dt) {
-		if(worldObjects.empty()) return;
+	ObjectID createGameObject() {
+		auto mc = std::make_unique<GameObject>();
+		return gameObjects.add(std::move(mc));
+	}
 
-		for (GameObject* obj : worldObjects) {
+	GameObject* getGameObject(ObjectID id) {
+		return gameObjects.tryGet(id);
+	}
+
+	auto& getAllGameObjects() {
+		return gameObjects.getAll();
+	}
+	
+	GameObject* getGameObjectAt(glm::vec2& pos) {
+		for(auto& [id, objPtr] : gameObjects.getAll()) {
+			GameObject* obj = objPtr.get();
+			auto* transform = obj->getComponent<TransformComponent>();
+			auto* camera = obj->getComponent<CameraComponent>();
+
+			if(camera) continue;
+
+			float px = obj->transform->pos.x;
+			float py = obj->transform->pos.y;
+			float sx = obj->transform->scale.x;
+			float sy = obj->transform->scale.y;
+
+			if(pos.x > px - sx/2 && pos.x < px + sx/2 &&
+      				pos.y > py - sy/2 && pos.y < py + sy/2)
+				return obj;
+		}
+
+		return nullptr;
+	}
+
+	void applyPhysics(float dt) {
+		
+		for (auto& [id, objPtr] : gameObjects.getAll()) {
+			GameObject* obj = objPtr.get();
+			
 			auto* transform = obj->getComponent<TransformComponent>();
 			auto* physics = obj->getComponent<PhysicsComponent>();
 
-			if (!transform || !physics) continue;
 
+			for(ObjectID childID : obj->childrenIDs) {
+				GameObject* child = getGameObject(childID);
+				child->transform->pos = transform->pos;
+			} //update child transforms to match parent, for now we assume they are all at 0,0 relative to parent, need to add local transform and update that with parent transform in the future.
+
+			obj->update(dt); //update game object in here for now, is supposed to be for non physics related, need to add component registry and update physics components in here.
+
+			if (!transform || !physics) continue;
 
 
 			physics->grounded = false; //reset grounded before collision checks
@@ -55,9 +100,12 @@ class PhysicsEngine {
 
 
 
-			//check collision with all other objects in physics engine world
-			for(auto* obj2 : worldObjects) {
+			//check collision with all other objects in registry (gameObjects)
+			for (auto& [id2, objPtr2] : gameObjects.getAll()) {
+				GameObject* obj2 = objPtr2.get();
+
 				if(obj2 == obj) continue;
+
 				Collision col = checkCollision(obj, np, obj2);
 				
 				if(col.hit) {
@@ -70,12 +118,12 @@ class PhysicsEngine {
 
 						physics->grounded = true;
 					}
-					// Ceiling
+					//ceiling
 					else if (col.normal.y > 0.5f) {
 						if (physics->velocity.y < 0.0f)
 							physics->velocity.y = 0.0f;
 					}
-					// Wall
+					//wall
 					else if (col.normal.x != 0.0f) {
 						if ((col.normal.x < 0.0f && physics->velocity.x > 0.0f) ||
 							(col.normal.x > 0.0f && physics->velocity.x < 0.0f)) {
@@ -89,9 +137,8 @@ class PhysicsEngine {
 			transform->pos = np;	
 
 
-			//else? No collision handling right now. 
-			//Might need to just set velocity to zero for now depending on direction
-			//could be proportional to direction?
+			
+
 			//full bouncy physics?
 			
 		}

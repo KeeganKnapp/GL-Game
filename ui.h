@@ -11,12 +11,41 @@
 #include <GL/freeglut.h>
 #include "ui-bridge.h"
 
+#include "registry.h"
 #include "Windows/Window.h"
 #include "Engine/Component.h"
+#include "Engine/GameObject.h"
 
 class GameObject;
 class UIListLayout;
 class UIElement;
+
+struct Rect{
+	glm::vec2 pos; //bottom left, as percentage of parent
+	glm::vec2 scale; //width/height, as percentage of parent
+};
+
+class UIFactory {
+public:	
+	Registry<UIElement, UIElementID> uiElements;
+
+	static UIFactory& instance() {
+		static UIFactory factory;
+		return factory;
+	}
+
+	UIFactory(const UIFactory&) = delete;
+	UIFactory& operator=(const UIFactory&) = delete;
+
+	static UIElement* getUIElement(UIElementID id);
+	static UIElementID createUIElement(UIElementType);
+	static UIElementID createUIFromDefinition(const UIDefinition& def);
+	static UIElementID createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& reg);
+	static glm::vec3 getColorForElementType(UIElementType type);
+private:
+	UIFactory() = default;
+};
+
 
 
 
@@ -97,9 +126,9 @@ protected:
 		glEnd();
 	}
 
-	static void drawLabelLeft(const std::string& text) {
-		glTranslatef(-0.9f, 0.0f, 0.0f);
-		glScalef(0.001f, 0.005f, 1.0f);
+	static void drawLabelLeft(const std::string& text, float scaleX) {
+		glTranslatef(-0.9f, -0.05f, 0.0f);
+		glScalef(0.001f*scaleX/1.5, 0.006f, 1.0f);
 		for (char c : text) glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
 	}
 
@@ -107,7 +136,7 @@ public:
 	virtual void render() {
 		beginPixelRect(pixelBounds);
 		drawBox(color);
-		drawLabelLeft(label);
+		drawLabelLeft(label, bounds.scale.x);
 	}
 };
 
@@ -130,18 +159,19 @@ public:
 		return (int)std::ceil(extraPx / rowHeightPx);
 	}
 
-	void layoutVertical(const Rect& contentBounds, std::vector<UIElement*>& elements) const;
+	void layoutVertical(const Rect& contentBounds, std::vector<UIElementID>& elements) const;
 };
 
 inline float UIElement::getPreferredHeightPx(const UIListLayout& layout) const {
     return layout.rowHeightPx;
 }
 
-inline void UIListLayout::layoutVertical(const Rect& contentBounds, std::vector<UIElement*>& elements) const {
+inline void UIListLayout::layoutVertical(const Rect& contentBounds, std::vector<UIElementID>& elements) const {
     float currentY = contentBounds.pos.y + contentBounds.scale.y;
-
-    for (size_t i = 0; i < elements.size(); ++i) {
-        UIElement* el = elements[i];
+	
+    int i = 0;
+    for (UIElementID id : elements) {
+        UIElement* el = UIFactory::getUIElement(id);
         float h = el->getPreferredHeightPx(*this);
 
         currentY -= h;
@@ -153,6 +183,8 @@ inline void UIListLayout::layoutVertical(const Rect& contentBounds, std::vector<
         if (i + 1 < elements.size()) {
             currentY -= spacingPx;
         }
+
+	i++;
     }
 }
 
@@ -164,7 +196,7 @@ public:
 class UIContainer : public UIElement {
 public:
 	UIElement* header;
-	std::vector<UIElement*> elements;
+	std::vector<UIElementID> elements;
 	UIListLayout layout;
 	bool showHeader = true;
 
@@ -173,7 +205,12 @@ public:
 
 	int getHeightUnits() const override {
 		int total = showHeader ? 1 : 0;
-		for (UIElement* el : elements) total += el->getHeightUnits();
+		for (auto& [id, ptr] : UIFactory::instance().uiElements.getAll()) {
+			UIElement* el = ptr.get();
+
+			if (!el) continue;
+			total += el->getHeightUnits();
+		}
 		total += layout.estimateExtraRows((int)elements.size());
 		return total;
 	}
@@ -188,14 +225,17 @@ public:
 			//total += layout.paddingPx * 2.0f;
 		}
 
-		for (UIElement* el : elements) {
+		for (UIElementID id: elements) {
+			UIElement* el = UIFactory::getUIElement(id);
 			total += el->getPreferredHeightPx(layout);
 		}
 
 		return total;
 	}
 
-	void addElement(UIElement* el) { elements.push_back(el); }
+	void addElement(UIElementID id) {
+		elements.push_back(id);
+	}
 
 	void setColor(const glm::vec3& col) override {
 		color = col;
@@ -203,14 +243,16 @@ public:
 
 	void update(glm::vec2 mouse) override {
 		layoutChildren();
-		for (UIElement* el : elements) {
+		for (UIElementID id : elements) {
+			UIElement* el = UIFactory::getUIElement(id);
 			el->update(mouse);
 		}
 	}
 
 	void onClick(std::tuple<glm::vec2, int, int> mouseClick) override {
 		layoutChildren();
-		for (UIElement* el : elements) {
+		for (UIElementID id : elements) {
+			UIElement* el = UIFactory::getUIElement(id);
 			el->onClick(mouseClick);
 		}
 	}
@@ -245,7 +287,7 @@ public:
 		}
 
 		layoutChildren();
-		for (UIElement* el : elements) el->render();
+		for (UIElementID id : elements) UIFactory::getUIElement(id)->render();
 	}
 };
 
@@ -268,7 +310,7 @@ public:
 		content->layout = layout;
 	}
 
-	void addElement(UIElement* el) { content->addElement(el); }
+	void addElement(UIElementID id) { content->addElement(id); }
 
 	float getPreferredHeightPx(const UIListLayout& layoutRef) const override {
 		float total = layout.rowHeightPx; // header
@@ -290,8 +332,8 @@ public:
 		hoverColor = col - glm::vec3(0.2f, 0.2f, 0.2f);
 		header->setColor(col);
 		content->setColor(hoverColor);
-		for (UIElement* el : content->elements) {
-			el->setColor(col - glm::vec3(0.1f, 0.1f, 0.1f));
+		for (UIElementID id : content->elements) {
+			UIFactory::getUIElement(id)->setColor(col - glm::vec3(0.1f, 0.1f, 0.1f));
 		}
 	}
 
@@ -359,7 +401,7 @@ public:
 		beginPixelRect(contentBounds);
 		drawBox(content->color);
 		content->layoutChildren();
-		for (UIElement* el : content->elements) el->render();
+		for (UIElementID id : content->elements) UIFactory::getUIElement(id)->render();
 	}
 };
 
@@ -393,7 +435,7 @@ public:
 		drawBox(color);
 
 		std::string valueStr = valueProvider();
-		drawLabelLeft(label + ": " + valueStr);
+		drawLabelLeft(label + ": " + valueStr, bounds.scale.x);
 	}
 };
 
@@ -430,8 +472,138 @@ public:
 };
 
 
+
+
+
+
+
+UIElement* UIFactory::getUIElement(UIElementID id) {
+	return instance().uiElements.tryGet(id);
+}
+
+
+UIElementID UIFactory::createUIFromDefinition(const UIDefinition& def) {
+	glm::vec3 col = getColorForElementType(def.type);
+	
+	UIElementID elID;
+	switch (def.type) {
+
+		case UIElementType::Container: {
+			elID = instance().uiElements.add(std::make_unique<UIContainer>(
+				def.label,
+				Rect{{0,0}, {1,1}}
+			));
+
+			UIContainer* el = dynamic_cast<UIContainer*>(getUIElement(elID));
+
+			for (const UIDefinition& childDef : def.children) {
+				el->addElement(createUIFromDefinition(childDef));
+			}
+
+			el->setColor(col);
+			break;
+		}
+		case UIElementType::Button: {
+			elID = instance().uiElements.add(std::make_unique<UIButton>(
+				def.label,
+				Rect{{0,0}, {1,1}},
+				def.onClickCallback
+			));
+
+
+			UIButton* el = dynamic_cast<UIButton*>(getUIElement(elID));
+
+			el->setColor(col);
+			break;
+		}
+
+		case UIElementType::ToggleButton: {
+			elID = instance().uiElements.add(std::make_unique<UIButtonToggle>(
+				def.label,
+				Rect{{0,0}, {1,1}},
+				def.onToggleCallback
+			));
+
+			UIButtonToggle* el = dynamic_cast<UIButtonToggle*>(getUIElement(elID));
+
+
+			el->setColor(col);
+			break;
+		}
+		case UIElementType::ExpansionPanel: {
+			elID = instance().uiElements.add(std::make_unique<UIExpansionPanel>(
+				def.label,
+				Rect{{0,0}, {1,1}}
+			));
+
+			UIExpansionPanel* el = dynamic_cast<UIExpansionPanel*>(getUIElement(elID));
+
+
+			for (const UIDefinition& childDef : def.children) {
+				el->addElement(createUIFromDefinition(childDef));
+			}
+			el->setColor(col);
+			break;
+		}
+		case UIElementType::ReadOnlyField: {
+			elID = instance().uiElements.add(std::make_unique<UIReadOnlyField>(
+				def.label,
+				Rect{{0,0}, {1,1}},
+				def.readOnlyValueCallback
+			));
+
+			UIReadOnlyField* el = dynamic_cast<UIReadOnlyField*>(getUIElement(elID));
+
+
+			el->setColor(col);
+			break;
+		}
+		default: {
+			elID = instance().uiElements.add(std::make_unique<UIElement>(
+				def.label,
+				Rect{{0,0}, {1,1}}
+			));
+
+			UIElement* el = (getUIElement(elID));
+
+			el->setColor(col);
+			break;
+		}
+	}
+
+	return elID;
+
+}
+
+UIElementID UIFactory::createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& reg) {
+	GameObject& gobj = reg.get(id);
+
+	UIContainer* container = new UIContainer(gobj.name, {{0,0},{1,1}});
+	for (Component* comp : gobj.getAllComponents()) {
+		UIElementID id = createUIFromDefinition(comp->getUI());
+		container->addElement(id);
+	}
+
+	UIElementID elID = instance().uiElements.add(std::unique_ptr<UIElement>(container));
+	return elID;
+}
+
+
+glm::vec3 UIFactory::getColorForElementType(UIElementType type) {
+	switch (type) {
+		case UIElementType::Container: return {0.6f, 0.6f, 0.9f};
+		case UIElementType::Button: return {0.5f, 0.8f, 0.5f};
+		case UIElementType::ToggleButton: return {0.8f, 0.5f, 0.5f};
+		case UIElementType::ExpansionPanel: return {0.5f, 0.5f, 0.8f};
+		default: return {0.7f, 0.7f, 0.7f};
+	}
+}
+
+
+/*
 class UIFactory {
 public:
+
 	static UIFactory& instance() {
 		static UIFactory factory;
 		return factory;
@@ -440,56 +612,66 @@ public:
 	UIFactory(const UIFactory&) = delete;
 	UIFactory& operator=(const UIFactory&) = delete;
 
-	static UIElement* createUIFromDefinition(const UIDefinition& def) {
+	static UIElement* getUIElement(UIElementID id) {
+		return instance().uiElements.tryGet(id);
+	}
+
+	static UIElementID createUIFromDefinition(const UIDefinition& def) {
 		glm::vec3 col = getColorForElementType(def.type);
+
+		UIElement* el = nullptr;
 		switch (def.type) {
+
 			case UIElementType::Container: {
-				UIContainer* container = new UIContainer(def.label, {{0,0},{1,1}});
+				el = new UIContainer(def.label, {{0,0},{1,1}});
 				for (const UIDefinition& childDef : def.children) {
-					container->addElement(createUIFromDefinition(childDef));
+					el->addElement(createUIFromDefinition(childDef));
 				}
-				container->setColor(col);
-				return container;
+				el->setColor(col);
 			}
 			case UIElementType::Button: {
-				UIButton* button = new UIButton(def.label, {{0,0},{1,1}}, def.onClickCallback);
-				button->setColor(col);
-				return button;
+				el = new UIButton(def.label, {{0,0},{1,1}}, def.onClickCallback);
+				el->setColor(col);
 			}
 
 			case UIElementType::ToggleButton: {
-				UIButtonToggle* toggleButton = new UIButtonToggle(def.label, {{0,0},{1,1}}, def.onToggleCallback);
-				toggleButton->setColor(col);
-				return toggleButton;
+				el = new UIButtonToggle(def.label, {{0,0},{1,1}}, def.onToggleCallback);
+				el->setColor(col);
 			}
 			case UIElementType::ExpansionPanel: {
-				UIExpansionPanel* expPanel = new UIExpansionPanel(def.label, {{0,0},{1,1}});
+				el = new UIExpansionPanel(def.label, {{0,0},{1,1}});
 				for (const UIDefinition& childDef : def.children) {
-					expPanel->addElement(createUIFromDefinition(childDef));
+					el->addElement(createUIFromDefinition(childDef));
 				}
-				expPanel->setColor(col);
-				return expPanel;
+				el->setColor(col);
 			}
 			case UIElementType::ReadOnlyField: {
-				UIReadOnlyField* roField = new UIReadOnlyField(def.label, {{0,0},{1,1}}, def.readOnlyValueCallback);
-				roField->setColor(col);
-				return roField;
+				el = new UIReadOnlyField(def.label, {{0,0},{1,1}}, def.readOnlyValueCallback);
+				el->setColor(col);
 			}
 			default: {
-				UIElement* uiel = new UIElement(def.label, {{0,0},{1,1}});
-				uiel->setColor(col);
-				return uiel;
+				el = new UIElement(def.label, {{0,0},{1,1}});
+				el->setColor(col);
 			}
+		}
+
+		if (el) {
+			UIElementID id = instance().uiElements.add(std::unique_ptr<UIElement>(el));
+			return id;
 		}
 		
 	}
 
-	static UIElement* createUIForGameObject(GameObject* obj) {
-		UIContainer* container = new UIContainer(obj->name, {{0,0},{1,1}});
-		for (Component* comp : obj->getAllComponents()) {
+	static UIElementID createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& reg) {
+		GameObject& gobj = reg.get(id);
+
+		UIContainer* container = new UIContainer(gobj.name, {{0,0},{1,1}});
+		for (Component* comp : gobj.getAllComponents()) {
 			container->addElement(createUIFromDefinition(comp->getUI()));
 		}
-		return container;
+
+		UIElementID elID = instance().uiElements.add(std::unique_ptr<UIElement>(container));
+		return elID;
 	}
 
 
@@ -506,3 +688,4 @@ private:
 	UIFactory() = default;
 
 };
+*/

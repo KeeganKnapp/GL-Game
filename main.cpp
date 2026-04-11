@@ -31,26 +31,25 @@ float cameraY = 0;
 
 Bone* mainRootBone;
 
-GameWindow* gameWindow;
-EditorWindow* hierarchy;
-EditorWindow* inspector;
-EditorWindow* resources;
-
 int frame = 0;
 bool displayAxes = false;
 
-using ObjectID = unsigned int;
-using WindowID = unsigned int;
 
-Registry<GameObject, ObjectID> gameObjects;
 Registry<Window, WindowID> windows;
 
+Registry<Component, ComponentID> components;
 
 Character* character;
 Animation* stand;
 Animation* walk;
-GameObject* mainCharacter;
+unsigned int mainCharacter;
 
+unsigned int HierarchyID;
+unsigned int ResourcesID;
+unsigned int GameWindowID;
+unsigned int InspectorID;
+
+unsigned int testID;
 
 GameObject* selectedObject;
 
@@ -60,13 +59,13 @@ glm::vec2 mouse;
 
 UIFactory& uiFactory = UIFactory::instance();
 
-PhysicsEngine * physicsEngine;
+PhysicsEngine physicsEngine;
 PhysicsComponent * pcmain;
 
 RenderEngine * renderEngine;
 CharacterRendererComponent * rendermain;
 
-CameraComponent* cam;
+//CameraComponent* cam;
 
 std::vector<GameObject*> worldObjects;
 
@@ -78,7 +77,7 @@ int track = 0;
 float accumulator = 0.0f;
 float dt = 0.01667f;
 
-GLuint texID[8];
+GLuint texID[11];
 
 char * textureFileNames[11] = {
 	(char*)"Sprites/Head.PNG",
@@ -111,7 +110,7 @@ void drawText(float x, float y, const char* text)
 
 	glEnable(GL_TEXTURE_2D);
 }
-
+/*
 void drawAxes() {
 	glDisable(GL_TEXTURE_2D);
 	//y
@@ -155,7 +154,7 @@ void drawAxes() {
 	
 	glDisable(GL_TEXTURE_2D);
 }
-
+*/
 
 void display() {
 	glBindTexture(GL_TEXTURE_2D, texID[frame]);
@@ -172,11 +171,17 @@ void display() {
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
+	for(auto& [id, objPtr] : windows.getAll()) {
+		Window* obj = objPtr.get();
+		obj->render({WIN_W, WIN_H});
+	}
 
+	/*
 	gameWindow->render({WIN_W, WIN_H});
 	hierarchy->render({WIN_W, WIN_H});
 	inspector->render({WIN_W, WIN_H});
 	resources->render({WIN_W, WIN_H});
+	*/
 
 
 
@@ -205,26 +210,30 @@ void nextTrack() {
 
 
 void initGameObjects() {
-	mainCharacter = new GameObject();
-	mainCharacter-> transform->scale.x = 120;
-	mainCharacter-> transform->scale.y = 300;
-	mainCharacter->transform->pos.x = 0;
-	mainCharacter->name = "mainCharacter";
-
-	pcmain = mainCharacter->addComponent<PhysicsComponent>();
+	mainCharacter = physicsEngine.createGameObject();
+	auto mc = physicsEngine.getGameObject(mainCharacter);
+	pcmain = mc->addComponent<PhysicsComponent>();
+	mc-> transform->scale.y = 300;
+	mc->transform->pos.x = 0;
+	mc->name = "mainCharacter";
 	pcmain->useGravity = true;
+	mc-> transform->scale.x = 120;
+	rendermain = mc->addComponent<CharacterRendererComponent>(mainRootBone);
 
-	rendermain = mainCharacter->addComponent<CharacterRendererComponent>(mainRootBone);
+	//worldObjects.push_back(mainCharacter);
+	//int mainCharacterID = gameObjects.add(&mainCharacter);
 
-	worldObjects.push_back(mainCharacter);
+	
+	ObjectID cameraID = physicsEngine.createGameObject();
+	auto cameraObj = physicsEngine.getGameObject(cameraID);
+	cameraObj->name = "camera";
+	cameraObj->addComponent<CameraComponent>() -> pos = {0.0f, 0.0f};
+	
+	mc->addChild(cameraID);
 
-	/*
-	GameObject* cameraObj = new GameObject();
-	cam = cameraObj->addComponent<CameraComponent>();
-	cam->pos = {0.0f, 0.0f};
-	worldObjects.push_back(cameraObj);
-
-	GameObject* floor = new GameObject();
+	
+	ObjectID floorID = physicsEngine.createGameObject();
+	auto floor = physicsEngine.getGameObject(floorID);
 	floor->transform->pos.y = 500;
 	floor->transform->scale.x = 10000;
 	floor->transform->scale.y = 100;
@@ -232,8 +241,20 @@ void initGameObjects() {
 	floor->name = "floor";
 	floor->texID = 9;
 	auto* floorRender = floor->addComponent<RendererComponent>(9);
-	worldObjects.push_back(floor);
 
+	
+	ObjectID testID = physicsEngine.createGameObject();
+	auto test = physicsEngine.getGameObject(testID);
+	test->transform->pos.x = 300;
+	test->transform->pos.y = 100;
+	test->transform->scale.x = 300;
+	test->transform->scale.y = 100;
+	test->isSolid = true;
+	test->name = "platform0";
+	test->texID = 9;
+	auto* testRender = test->addComponent<RendererComponent>(9);
+
+/*
 	GameObject* platform0 = new GameObject();
 	platform0->transform->pos.x = 300;
 	platform0->transform->pos.y = 100;
@@ -243,7 +264,6 @@ void initGameObjects() {
 	platform0->texID = 9;
 	auto* platform0render = platform0->addComponent<RendererComponent>(9);
 	worldObjects.push_back(platform0);
-
 	GameObject* platform1 = new GameObject();
 	platform1->transform->pos.x = 100;
 	platform1->transform->pos.y = 600;
@@ -558,20 +578,27 @@ void loadTextures() {
 
 
 void sim() {
-		
-	//cam->pos = mainCharacter->transform->pos;
+	EditorWindow* inspector = dynamic_cast<EditorWindow*>(windows.tryGet(InspectorID));		
+	EditorWindow* hierarchy = dynamic_cast<EditorWindow*>(windows.tryGet(HierarchyID));
+	GameWindow* gameWindow = dynamic_cast<GameWindow*>(windows.tryGet(GameWindowID));
 
-	physicsEngine->update(dt);
+	physicsEngine.update(dt);
+	gameWindow->update(dt, mouse);
 
 	if(mouseClicks.size() > 0) {
+		
 		std::tuple<glm::vec2, int, int> mouseClick = mouseClicks.front();
 		mouseClicks.pop();
 		hierarchy->onClick(mouseClick);
 		inspector->onClick(mouseClick);
+		gameWindow->onClick(mouseClick);
 	}
 
 
+	if(inspector)
 	inspector->update(dt, mouse);
+
+	if(hierarchy)
 	hierarchy->update(dt, mouse);
 
 }
@@ -619,15 +646,87 @@ void init(void) {
 
 
 
-	
-	physicsEngine = new PhysicsEngine(worldObjects);
+	//send physics engine to render engine for now	
+	renderEngine = new RenderEngine(physicsEngine.gameObjects);
 
-	renderEngine = new RenderEngine(worldObjects);
+	GameWindowID = windows.add(std::make_unique<GameWindow>(
+		Rect{{0.25f, 0.3f}, {0.5f, 0.5f}}, 
+		"Game",
+		renderEngine,
+		physicsEngine
+	));
 
-	gameWindow = new GameWindow({{0.25f, 0.3f}, {0.5f, 0.5f}}, worldObjects, renderEngine);
+	//dynamic_cast<GameWindow*>(windows.tryGet(GameWindowID))->testObject = gameObjects.tryGet(testID);
+
+	HierarchyID = windows.add(std::make_unique<EditorWindow>(
+		Rect{{0.0f, 0.0f}, {0.25f, 0.8f}},
+		"Hierarchy"
+	));
+
+	InspectorID = windows.add(std::make_unique<EditorWindow>(
+		Rect{{0.75f, 0.0f}, {0.21f, 0.8f}},
+		"Inspector"
+	));
+	ResourcesID = windows.add(std::make_unique<EditorWindow>(
+		Rect{{0.25f, 0.0f}, {0.5f, 0.3f}},
+		"Resources"
+	));
+
+	//load all gameobjects into Hierarchy UI
+	auto hierarchy = windows.tryGet(HierarchyID);
+	for(auto& [id, ptr] : physicsEngine.getAllGameObjects()) {
+		GameObject* obj = ptr.get();
+		UIDefinition uidef {
+			.type  =  UIElementType::Button,
+			.label = obj->name,
+			.children = {},
+			.onClickCallback = [id] () {
+				auto inspector = windows.tryGet(InspectorID);
+				if(inspector) {
+				inspector->clearUIElements();
+				inspector->addUIElement(
+     					UIFactory::createUIForGameObject(id, physicsEngine.gameObjects)
+				);
+				}
+				else
+					cout << "Inspector window not found!" << endl;
+			},
+			.onToggleCallback = nullptr,
+			.readOnlyValueCallback = nullptr
+		};
+
+		UIElementID elID = UIFactory::createUIFromDefinition(uidef);
+
+		hierarchy->addUIElement(elID);	
+
+
+
+
+	//start() all gameobjects
+	for(auto& [id, ptr] : physicsEngine.getAllGameObjects()) {
+		GameObject* obj = ptr.get();
+		obj->start();
+	}
+
+/*	
+		UIElement* testEl = UIFactory::createUIFromDefinition({
+			.type = UIElementType::Button,
+			.label = "Test Button",
+			.onClickCallback = []() {
+				cout << "Test button clicked!" << endl;
+			}
+		});
+
+		hierarchy.addUIElement(testEl);
+*/
+	}
+/*
+	gameWindow = new GameWindow({{0.25f, 0.3f}, {0.5f, 0.5f}}, renderEngine);
 	hierarchy = new EditorWindow({{0.0f, 0.0f}, {0.25f, 0.8f}});
 	inspector = new EditorWindow({{0.75f, 0.0f}, {0.21f, 0.8f}});
 	resources = new EditorWindow({{0.25f, 0.0f}, {0.5f, 0.3f}});
+
+*/
 	
 	//struct with label, vec2 pos, vec2 size, callback function
 	/*
@@ -636,20 +735,24 @@ void init(void) {
 	testButton.bounds = {{0.1f, 0.1f}, {0.15f, 0.2f}};
 	testButton.onClick = nextTrack;
 */
+	
 
-	UIContainer* uiCont = new UIContainer("Hierarchy", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
-	hierarchy->containers.push_back(uiCont);
+	//UIContainer* uiCont = new UIContainer("Hierarchy", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
+	//hierarchy->containers.push_back(uiCont);
+	//windows.get(HierarchyID).addUIElement(uiCont);
 
-	UIContainer* inspectorCont = new UIContainer("Inspector", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
-	inspector->containers.push_back(inspectorCont);
+	//UIContainer* inspectorCont = new UIContainer("Inspector", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
+//	inspector->containers.push_back(inspectorCont);
+	//windows.get(InspectorID).addUIElement(inspectorCont);
 
-	UIContainer* resourcesCont = new UIContainer("Resources", {{0.030625f, 0.01f}, {0.93875f, 0.98f}});
-	resources->containers.push_back(resourcesCont);
+	//UIContainer* resourcesCont = new UIContainer("Resources", {{0.01f, 0.01f}, {0.98f, 0.98f}});
+//	resources->containers.push_back(resourcesCont);
+	//windows.get(ResourcesID).addUIElement(resourcesCont);
 
 
-	UIElement* mainCharEl = uiFactory.createUIForGameObject(mainCharacter);	
+	//UIElement* mainCharEl = uiFactory.createUIForGameObject(mainCharacter, physicsEngine.gameObjects);	
 
-	inspectorCont->addElement(mainCharEl);
+	//inspectorCont->addElement(mainCharEl);
 	
 
 
@@ -789,7 +892,7 @@ void mouseCallback(int button, int state, int x, int y) {
 	mouse.y = actualY;
 
 	mouseClicks.push(std::tuple(glm::vec2(x,actualY), button, state));
-    //printf("Mouse (OpenGL coords): %d, %d\n", *mouseX, *mouseY);
+    	printf("Mouse (OpenGL coords): %d, %d\n", x, actualY);
 }
 
 

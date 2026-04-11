@@ -5,31 +5,23 @@
 
 class EditorWindow : public Window {
 	public:
-		vector<UIContainer*> containers;
 
-		EditorWindow(const Rect& bounds) : 
-			Window(bounds)
+		EditorWindow(const Rect& bounds, string name) : 
+			Window(bounds, name)
 		{}
 
 		void update(float dt, glm::vec2 mouse) override {
-			for(UIContainer* uic : containers) {
-				uic->update(mouse);
-			}
+			container.update(mouse);
 		} 
 
 		void onClick(std::tuple<glm::vec2, int, int> mouseClick) override {
-			for(UIContainer* uic : containers) {
-				uic->onClick(mouseClick);
-			}
-
+			container.onClick(mouseClick);
 		}
 
 		void render(glm::vec2 screenDim) override {
 			Window::render(screenDim);
 
-			for(UIContainer* uic : containers) {
-				uic->setPixelBoundsFromParent(pixelBounds);
-				uic->render();
-			}
+			container.setPixelBoundsFromParent(pixelBounds);
+			container.render();
 		}
 };

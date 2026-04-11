@@ -2,33 +2,44 @@
 #include <memory>
 #include <unordered_map>
 
+using ObjectID = unsigned int;
+using WindowID = unsigned int;
+using UIElementID = unsigned int;
+using ComponentID = unsigned int;
+
 
 template<typename T, typename IDType = unsigned int>
 class Registry {
 public:
-    IDType add(std::unique_ptr<T> obj) {
-        IDType id = nextID++;
-        objects[id] = std::move(obj);
-        return id;
-    }
+	IDType add(std::unique_ptr<T> obj) {
+		IDType id = nextID++;
+		objects[id] = std::move(obj);
+		return id;
+	}
 
-    T& get(IDType id) {
-        return *objects.at(id);
-    }
+	T& get(IDType id) {
+		return *objects.at(id);
+	}
 
-    T* tryGet(IDType id) {
-        auto it = objects.find(id);
-        if (it != objects.end()) {
-            return it->second.get();
-        }
-        return nullptr;
-    }
+	T* tryGet(IDType id) {
+		auto it = objects.find(id);
+		if (it != objects.end()) {
+			return it->second.get();
+		}
+		return nullptr;
+	}
 
-    void remove(IDType id) {
-        objects.erase(id);
-    }
+	auto& getAll() {
+		return objects;	
+	}
+
+	void remove(IDType id) {
+		objects.erase(id);
+	}
+
+
 
 private:
-    IDType nextID = 0;
-    std::unordered_map<IDType, std::unique_ptr<T>> objects;
+	IDType nextID = 0;
+	std::unordered_map<IDType, std::unique_ptr<T>> objects;
 };

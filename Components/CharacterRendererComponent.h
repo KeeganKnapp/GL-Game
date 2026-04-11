@@ -28,6 +28,17 @@ class CharacterRendererComponent : public Component {
 	void render() {
 
 		position = owner->transform->pos;
+		glm::vec2 scale = owner->transform->scale;
+
+
+	     	glBegin(GL_QUADS);
+    		glVertex2f(position.x-scale.x/2,  position.y + scale.y/2);
+    		glVertex2f(position.x + scale.x/2,  position.y + scale.y/2);
+		glVertex2f(position.x + scale.x/2, position.y -scale.y/2);
+    		glVertex2f(position.x -scale.x/2, position.y -scale.y/2);
+		glEnd();
+
+
 
 		glEnable(GL_TEXTURE_2D);
 		if(!root) {

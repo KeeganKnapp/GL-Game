@@ -1,20 +1,22 @@
 #include "Components/CharacterRendererComponent.h"
 #include "Components/RendererComponent.h"
+#include "registry.h"
 #pragma once
+
+class GameObject;
 
 class RenderEngine {
 	public:
-		vector<GameObject*> worldObjects;
-		CameraComponent* camera;
+		Registry<GameObject, ObjectID>& gobjects;
+		CameraComponent* camera = nullptr;
 
 
-	RenderEngine(vector<GameObject*> worldObjects) {
-		this -> worldObjects = worldObjects;
-	}
+	RenderEngine(Registry<GameObject, ObjectID>& reg) : gobjects(reg) {}
 
 	void start() {
-		for(GameObject* obj : worldObjects) {
-			auto* cam = obj->getComponent<CameraComponent>();
+		for(auto& [id, objPtr] : gobjects.getAll() ) {
+			GameObject* gobj = objPtr.get();
+			auto* cam = gobj->getComponent<CameraComponent>();
 			if(cam) {
 				std::cout << "Camera found!" << std::endl;
 				camera = cam;
@@ -26,6 +28,10 @@ class RenderEngine {
 	void update(float dt) {
 		render(dt);
 	}
+
+
+
+
 
 	void render(float aspect) {
 		glMatrixMode(GL_PROJECTION);
@@ -39,9 +45,9 @@ class RenderEngine {
 
 		glTranslatef(-camera->pos.x, -camera->pos.y, 0.0f);
 
-		if(worldObjects.empty()) return;
+		for(auto& [id, objPtr] : gobjects.getAll() ) {
+			GameObject* obj = objPtr.get();
 
-		for (GameObject* obj : worldObjects) {
 			auto* transform = obj->getComponent<TransformComponent>();	
 			auto* characterRendererComponent = obj->getComponent<CharacterRendererComponent>();
 			auto* rendererComponent = obj->getComponent<RendererComponent>();
@@ -60,8 +66,6 @@ class RenderEngine {
 			}
 
 		}
-
-
 
 	}
 

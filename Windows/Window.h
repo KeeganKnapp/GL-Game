@@ -1,16 +1,14 @@
+#pragma once
 #include <glm/ext/vector_float2.hpp>
 #include <GL/glut.h>
 #include <tuple>
 #include <GL/freeglut.h>
+#include <vector>
+#include "ui.h"
 
 
-#define NK_IMPLEMENTATION
-#pragma once
 
-struct Rect{
-	glm::vec2 pos; //bottom left, as percentage of parent
-	glm::vec2 scale; //width/height, as percentage of parent
-};
+
 
 class Window {
 public:
@@ -21,7 +19,7 @@ public:
 
 	virtual ~Window() = default;
 
-	Window(const Rect& bounds) : bounds(bounds)
+	Window(const Rect& bounds, string name) : bounds(bounds), container(name, {{0.0f,0.0f},{1.0f,1.0f}})
 	{}
 
 	virtual void start() {}
@@ -32,6 +30,14 @@ public:
 
 	virtual void onClick(std::tuple<glm::vec2, int, int> mouseClick) {
 
+	}
+
+	void addUIElement(UIElementID id) {
+		container.addElement(id);
+	}
+
+	void clearUIElements() {
+		container.elements.clear();
 	}
 
 	virtual bool checkHover(glm::vec2 mouse) const {
@@ -83,5 +89,6 @@ public:
 		     scale
 		};
 	}
-
+protected:
+	UIContainer container;
 };
