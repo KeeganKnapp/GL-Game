@@ -32,7 +32,7 @@ public:
 
 	}
 
-	void addUIElement(UIElementID id) {
+	virtual void addUIElement(UIElementID id) {
 		container.addElement(id);
 	}
 

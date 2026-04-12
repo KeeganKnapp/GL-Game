@@ -16,7 +16,7 @@ class RenderEngine {
 	void start() {
 		for(auto& [id, objPtr] : gobjects.getAll() ) {
 			GameObject* gobj = objPtr.get();
-			auto* cam = gobj->getComponent<CameraComponent>();
+			auto cam = gobj->getComponent<CameraComponent>();
 			if(cam) {
 				std::cout << "Camera found!" << std::endl;
 				camera = cam;

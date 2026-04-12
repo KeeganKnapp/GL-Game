@@ -17,20 +17,25 @@ struct Collision {
 class PhysicsEngine {
 	public:
 		Registry<GameObject, ObjectID> gameObjects;
+		bool enabled = false;
 		
-
 
 	void update(float dt) {
-		
-		applyPhysics(dt);
+		if(enabled)	
+			applyPhysics(dt);
 
 
 	}
 
 
-	ObjectID createGameObject() {
-		auto mc = std::make_unique<GameObject>();
-		return gameObjects.add(std::move(mc));
+	ObjectID createGameObject(Registry<Component, ComponentID>& componentRegistry) {
+		auto uptr = std::make_unique<GameObject>(componentRegistry);
+		return gameObjects.add(std::move(uptr));
+	}
+
+	ObjectID addGameObject(GameObject* obj, Registry<Component, ComponentID>& componentRegistry) {
+		std::unique_ptr<GameObject> uptr(obj);	
+		return gameObjects.add(std::move(uptr));
 	}
 
 	GameObject* getGameObject(ObjectID id) {

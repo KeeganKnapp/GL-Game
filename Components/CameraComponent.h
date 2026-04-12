@@ -1,7 +1,9 @@
 #pragma once
 #include "Engine/Component.h"
+#include "TransformComponent.h"
 #include <GL/gl.h>
 #include <glm/glm.hpp>
+#include <typeindex>
 
 class CameraComponent : public Component {
 	TransformComponent* ownerTransform;

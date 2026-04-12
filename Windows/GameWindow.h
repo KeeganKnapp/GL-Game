@@ -15,13 +15,28 @@ class GameWindow : public Window {
 		RenderEngine* renderEngine;
 		PhysicsEngine& physicsEngine;
 		GameObject* selectedObject = nullptr;
+		vector<UIElementID> widgets;
+
+		ObjectID testObject = 0;
 
 		GameWindow(const Rect& bounds, string name, RenderEngine* renderEngine, PhysicsEngine& physicsEngine ):
 			Window(bounds, name), renderEngine(renderEngine), physicsEngine(physicsEngine)
+
 		{}
 
 
+	void addUIElement(UIElementID id) override {
+		widgets.push_back(id);
+	}
+
 	void onClick(std::tuple<glm::vec2, int, int> mouseClick) override {
+
+		for(UIElementID id : widgets) {
+			UIElement* el = UIFactory::getUIElement(id);
+			el->onClick(mouseClick);
+		}
+
+
 		glm::vec2 pos = std::get<0>(mouseClick);
 		int button = std::get<1>(mouseClick);
 		int state = std::get<2>(mouseClick);
@@ -51,6 +66,8 @@ class GameWindow : public Window {
 		if(selectedObject != nullptr)
 			cout << "Found! " << selectedObject->name << endl;
 
+		//physicsEngine.getGameObject(testObject)->transform->pos = world;
+
 	}
 
 
@@ -68,7 +85,8 @@ class GameWindow : public Window {
 			cout << "render engine camera not initialized" << endl;
 
 		glm::vec2 screenDrawPos = world - renderEngine->camera->pos;
-		return screenDrawPos;
+		//return screenDrawPos;
+		return world;
 	}
 
 /*
@@ -90,7 +108,13 @@ class GameWindow : public Window {
 
 		if(renderEngine != nullptr)
 			renderEngine->render(aspect);
+		
+		for (UIElementID id : widgets) {
+			UIElement* el = UIFactory::getUIElement(id);
 
+			el->setPixelBoundsFromParent(pixelBounds);
+			el->render();
+		}
 
 	/*
 		glColor3f(1.0f, 0.0f, 0.0f);

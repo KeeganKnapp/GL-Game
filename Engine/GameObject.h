@@ -1,5 +1,7 @@
 #pragma once
 
+#include <typeindex>
+#include <unordered_map>
 #include <vector>
 #include <memory>
 #include <type_traits>
@@ -14,60 +16,77 @@ class Character;
 
 class GameObject {
 public:
-	std::vector<std::unique_ptr<Component>> components;
+	std::vector<ComponentID> components;
+	std::unordered_map<std::type_index, ComponentID> componentTypeMap;
+	Registry<Component, ComponentID>& componentRegistry;
+
 	std::string name; 
 	std::vector<ObjectID> childrenIDs;
 	TransformComponent* transform = nullptr;
 
-	template<typename T, typename... Args>
-	T* addComponent(Args&&... args) {
-		static_assert(std::is_base_of<Component, T>::value, "T must derive from Component");
+	GameObject(Registry<Component, ComponentID>&);
 
-		auto comp = std::make_unique<T>(std::forward<Args>(args)...);
-		comp->owner = this;
-
-		T* ptr = comp.get();
-		components.emplace_back(std::move(comp));
-
-		ptr->start();
-
-		return ptr;
-	}
-
+	
 	template<typename T>
 	T* getComponent() {
-		for (auto& comp : components) {
-			if (auto casted = dynamic_cast<T*>(comp.get())) {
-				return casted;
-			}
+		auto it = componentTypeMap.find(typeid(T));
+		if (it != componentTypeMap.end()) {
+			return dynamic_cast<T*>(componentRegistry.tryGet(it->second));
 		}
 		return nullptr;
 	}
 
-	vector<Component*> getAllComponents() {
-		vector<Component*> comps;
-		for (auto& comp : components) {
-			comps.push_back(comp.get());
-		}
-		return comps;
+	vector<ComponentID>& getAllComponents() {
+		return components;
 	}
 
 
+	template<typename T>
+	ComponentID addComponent(std::unique_ptr<T> component) {
+		if (!component) {
+        		throw std::invalid_argument("addComponent received null component");
+    		}
+
+		ComponentID id = componentRegistry.add(std::move(component));
+		T* ptr = static_cast<T*>(componentRegistry.tryGet(id));
+
+		ptr->owner = this;
+
+		componentTypeMap[typeid(T)] = id;
+		components.push_back(id);
+
+    		if constexpr (std::is_same_v<T, TransformComponent>) {
+        		transform = ptr;
+    		}
+
+		return id;
+	}
+ 
 	void addChild(ObjectID childID) {
 		childrenIDs.push_back(childID);
 	}
 
 
 	void start() {
-		for (auto& comp : components) {
-			comp->start();
+		for (ComponentID id : components) {
+			auto* comp = componentRegistry.tryGet(id);
+
+			if(comp) 
+				comp->start();
+			else
+				cout << "Could not start component " << typeid(comp).name() << endl;
 		}
 	}
 
 
 	void update(float dt) {
-		for (auto& comp : components) {
-			comp->update(dt);
+		for (ComponentID id: components ) {
+			auto* comp = componentRegistry.tryGet(id);
+
+			if(comp) 
+				comp->update(dt);
+			else
+				cout << "Could not update component " << typeid(comp).name() << endl;
 		}
 	}
 
@@ -102,8 +121,6 @@ public:
 	Character* character = nullptr;
 
 	///////////////////////////
-
-	GameObject();
 
 	void drawGameObject(GameObject* parameters);
 

@@ -3,7 +3,9 @@
 #include <string>
 #include <vector>
 
-enum class UIElementType { Element, Container, Button, ToggleButton, ExpansionPanel, ReadOnlyField};
+class GameObject;
+
+enum class UIElementType { Element, Container, Button, ToggleButton, ExpansionPanel, ReadOnlyField, Draggable};
 
 struct UIDefinition {
     UIElementType type = UIElementType::Element;

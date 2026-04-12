@@ -12,7 +12,8 @@
 using namespace std;
 
 
-GameObject::GameObject() {
+GameObject::GameObject(Registry<Component, ComponentID>& componentRegistry) : componentRegistry(componentRegistry) {
+	/*
 	//x = y = z = 0;
 	sizeX = sizeY = 1;
 	colorR = colorG = colorB = 1;
@@ -21,19 +22,26 @@ GameObject::GameObject() {
 	vx = vy = 0.0f;
 	ax = ay = 0.0f;
 	fx = fy = 0.0f;
+	*/
+
 
 	repeatX = 64.0f;
 	repeatY = 64.0f;
 
 
-	transform = addComponent<TransformComponent>(); //temporary for reference for now
+	auto transformPtr = std::make_unique<TransformComponent>();
+	ComponentID transformID = addComponent(std::move(transformPtr));
+	transform = getComponent<TransformComponent>();
 
+
+/*
 	isSolid = false;
 	destroyed = false;
 	gravity = false;
 	grounded = false;
 	character = nullptr;
 	texID = -1;
+*/
 
 }
 

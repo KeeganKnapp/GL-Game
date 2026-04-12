@@ -40,7 +40,7 @@ public:
 	static UIElement* getUIElement(UIElementID id);
 	static UIElementID createUIElement(UIElementType);
 	static UIElementID createUIFromDefinition(const UIDefinition& def);
-	static UIElementID createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& reg);
+	static UIElementID createUIForGameObject(unsigned int, Registry<GameObject, ObjectID>&, Registry<Component, ComponentID>&);
 	static glm::vec3 getColorForElementType(UIElementType type);
 private:
 	UIFactory() = default;
@@ -128,7 +128,8 @@ protected:
 
 	static void drawLabelLeft(const std::string& text, float scaleX) {
 		glTranslatef(-0.9f, -0.05f, 0.0f);
-		glScalef(0.001f*scaleX/1.5, 0.006f, 1.0f);
+		float xs = scaleX == 1.0f ? scaleX : 5;
+		glScalef(0.001f*xs/1.5, 0.006f, 1.0f);
 		for (char c : text) glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
 	}
 
@@ -290,6 +291,26 @@ public:
 		for (UIElementID id : elements) UIFactory::getUIElement(id)->render();
 	}
 };
+
+
+/*
+class UIDraggable : public UIElement {
+	GameObject* draggableObj;
+
+	UIDraggable(std::string label, const Rect& bounds, Registry<GameObject, ObjectID>& gobjects, Registry<Component, ObjectID> components, GameObject* obj)
+	: UIElement(std::move(label), bounds), draggableObj(obj), gobjects(gobjects), components(components) {}
+
+	void onClick(std::tuple<glm::vec2, int, int> mouseClick) override {
+		glm::vec2 pos = std::get<0>(mouseClick);
+		int button = std::get<1>(mouseClick);
+		int state = std::get<2>(mouseClick);
+		if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
+
+	}
+
+
+};
+*/
 
 class UIExpansionPanel : public UIElement {
 public:
@@ -575,12 +596,14 @@ UIElementID UIFactory::createUIFromDefinition(const UIDefinition& def) {
 
 }
 
-UIElementID UIFactory::createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& reg) {
-	GameObject& gobj = reg.get(id);
+UIElementID UIFactory::createUIForGameObject(unsigned int id, Registry<GameObject, ObjectID>& gobjReg, Registry<Component, ComponentID>& compReg) {
+	GameObject& gobj = gobjReg.get(id);
 
 	UIContainer* container = new UIContainer(gobj.name, {{0,0},{1,1}});
-	for (Component* comp : gobj.getAllComponents()) {
-		UIElementID id = createUIFromDefinition(comp->getUI());
+	for (ComponentID compID : gobj.getAllComponents()) {
+		auto compPtr = compReg.tryGet(compID);
+
+		UIElementID id = createUIFromDefinition(compPtr->getUI());
 		container->addElement(id);
 	}
 

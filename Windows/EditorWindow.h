@@ -1,7 +1,7 @@
 #include "Window.h"
 #include <tuple>
 #include "ui.h"
-
+#pragma once
 
 class EditorWindow : public Window {
 	public:
