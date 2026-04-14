@@ -6,6 +6,8 @@
 #include "glm/glm.hpp"
 #include <glm/gtc/type_ptr.hpp>
 
+class TransformComponent;
+
 class CharacterRendererComponent : public Component {
 	TransformComponent* ownerTransform;
 

@@ -1,13 +1,17 @@
 #include "Components/RendererComponent.h"
+#include "Components/TransformComponent.h"
+#include "Engine/GameObject.h"
+#include "ui-bridge.h"
 
 void RendererComponent::setTexture(GLuint id) {
 	texID = id;
 }
 
-void RendererComponent::start() override {
+void RendererComponent::start()  {
 }
 
-UIDefinition getUI() override {
+UIDefinition RendererComponent::getUI()  {
+	
 	return {
 		UIElementType::ExpansionPanel,
 		"Renderer",
@@ -17,7 +21,7 @@ UIDefinition getUI() override {
 	};
 }
 
-void RendererComponent::setOwner(GameObject* obj) override {
+void RendererComponent::setOwner(GameObject* obj)  {
 	owner = obj;
 	ownerTransform = obj->transform;
 }

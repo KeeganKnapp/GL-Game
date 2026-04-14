@@ -1,4 +1,7 @@
 #include "Engine/PhysicsEngine.h"
+#include "Components/TransformComponent.h"
+#include "Components/PhysicsComponent.h"
+#include "Engine/GameObject.h"
 
 
 PhysicsEngine::PhysicsEngine(Registry<GameObject, ObjectID>& gameObjectRegistry) : gameObjectRegistry(gameObjectRegistry) {}

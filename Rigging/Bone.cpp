@@ -1,4 +1,4 @@
-#include "Bone.h"
+#include "Rigging/Bone.h"
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 

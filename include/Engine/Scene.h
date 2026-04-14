@@ -1,7 +1,11 @@
+#pragma once
 #include "registry.h"
-#include "Editor/GameObjectPrefab.h"
-#include "Engine/Component.h"
-#include "Rendering/RenderEngine.h"
+#include "glm/glm.hpp"
+#include <stdexcept>
+
+class Component;
+class GameObjectPrefab;
+class GameObject;
 
 class Scene {
 public:
@@ -9,73 +13,24 @@ public:
 	Registry<Component, ComponentID> componentRegistry;
 	Registry<GameObjectPrefab, PrefabID> prefabRegistry;
 
-
-
-
-	Scene() = default;
-
 	//for use only updating logic part of the engine, not rendering
-	void update(float deltaTime) {
-		for (auto& [id, objPtr] : componentRegistry.getAll()) {
-			Component* comp = objPtr.get();
-			comp->update(deltaTime);
-		}
-	}
+	void update(float deltaTime);
 
 	//start logic components, game objects, etc
-	void start() {
-		for (auto& [id, objPtr] : componentRegistry.getAll()) {
-			Component* comp = objPtr.get();
-			comp->start();
-		}	
+	void start();
 
-	}
+	ObjectID createGameObject();
 
+	ObjectID loadGameObjectFromPrefab(GameObjectPrefab* prefab, glm::vec2 pos);
 
-	ObjectID createGameObject() {
-		auto uptr = std::make_unique<GameObject>(componentRegistry);
-		return gameObjectRegistry.add(std::move(uptr));
-	}
+	ObjectID addGameObject(GameObject* obj);
 
-	ObjectID loadGameObjectFromPrefab(GameObjectPrefab* prefab, glm::vec2 pos) {
-		GameObject* obj = GameObjectFactory::create(*prefab, componentRegistry);	
-		obj->transform->pos = pos;
-		return addGameObject(obj);
-	}
+	GameObject* getGameObject(ObjectID id);
 
-	ObjectID addGameObject(GameObject* obj) {
-		std::unique_ptr<GameObject> uptr(obj);	
-		return gameObjectRegistry.add(std::move(uptr));
-	}
+	const std::unordered_map<ObjectID, std::unique_ptr<GameObject>>& getAllGameObjects();
 
-	GameObject* getGameObject(ObjectID id) {
-		return gameObjectRegistry.tryGet(id);
-	}
+	GameObject* getGameObjectAt(glm::vec2& pos);
 
-	auto& getAllGameObjects() {
-		return gameObjectRegistry.getAll();
-	}
-
-	GameObject* getGameObjectAt(glm::vec2& pos) {
-		for(auto& [id, objPtr] : gameObjectRegistry.getAll()) {
-			GameObject* obj = objPtr.get();
-			auto* transform = obj->getComponent<TransformComponent>();
-			auto* camera = obj->getComponent<CameraComponent>();
-
-			if(camera) continue;
-
-			float px = obj->transform->pos.x;
-			float py = obj->transform->pos.y;
-			float sx = obj->transform->scale.x;
-			float sy = obj->transform->scale.y;
-
-			if(pos.x > px - sx/2 && pos.x < px + sx/2 &&
-      				pos.y > py - sy/2 && pos.y < py + sy/2)
-				return obj;
-		}
-
-		return nullptr;
-	}
 
 	template<typename T>
 	ComponentID registerComponent(std::unique_ptr<T> component) {
@@ -84,11 +39,11 @@ public:
     		}
 
 		ComponentID id = componentRegistry.add(std::move(component));
+
+		return id;
 	}
 
-	Component* getComponent(ComponentID id) {
-		return componentRegistry.tryGet(id);
-	}
+	Component* getComponent(ComponentID id);
 
 
 };

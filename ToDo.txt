@@ -1,0 +1,14 @@
+Apr 14th, 5:07 AM
+
+Just got done defining all of my classes in their own cpps, which took forever
+
+Finally got prefabs to load in from the resources screen by clicking on the button then clicking the game window
+
+added Scene object that manages its own gameobjects and components
+
+still need to:
+	-add toolbar for assignment due soon
+	-fix rendering (not updating)
+	-create controls that can be assigned to a gameobject
+
+

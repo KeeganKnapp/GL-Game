@@ -2,15 +2,14 @@
 
 #include <memory>
 
-#include "Editor/GameObjectPrefab.h"
-#include "Engine/GameObject.h"
-#include "Engine/Scene.h"
-#include "Components/TransformComponent.h"
-#include "Components/PhysicsComponent.h"
-#include "Components/RendererComponent.h"
-#include "Components/CharacterRendererComponent.h"
-#include "Components/CameraComponent.h"
-#include "registry.h"
+class Scene;
+class GameObjectPrefab;
+class TransformPrefab;
+class PhysicsPrefab;
+class RendererPrefab;
+class CharacterRendererPrefab;
+class CameraPrefab;
+class GameObject;
 
 class GameObjectFactory {
 public:

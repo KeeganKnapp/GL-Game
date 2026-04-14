@@ -1,6 +1,7 @@
-#include "Bone.h"
 #include <nlohmann/json.hpp>
 #pragma once
+
+class Bone;
 
 using namespace std;
 using json = nlohmann::json;

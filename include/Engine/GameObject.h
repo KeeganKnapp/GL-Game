@@ -6,11 +6,11 @@
 #include <type_traits>
 #include <string>
 
-#include "Components/TransformComponent.h"
 #include "registry.h"
 #include "Engine/Scene.h"
 
 class Character;
+class TransformComponent;
 
 class GameObject {
 public:
@@ -28,12 +28,26 @@ public:
 
 
 
-	GameObject(Scene& scene) : scene(scene) {
-
-
-	}
+	GameObject(Scene& scene);
 
 	
+	template<typename T>
+	ObjectID addNewComponent() {
+		ComponentID id = scene.registerComponent(std::make_unique<T>());
+		auto ptr = dynamic_cast<T*>(scene.getComponent(id));
+
+		ptr->setOwner(this);
+
+		componentTypeMap[typeid(T)] = id;
+		components.push_back(id);
+
+		if constexpr (std::is_same_v<T, TransformComponent>) {
+			transform = ptr;
+		}
+
+		return id;
+	}
+
 	template<typename T>
 	T* getComponent() {
 		auto it = componentTypeMap.find(typeid(T));
@@ -43,31 +57,9 @@ public:
 		return nullptr;
 	}
 
-	vector<ComponentID>& getAllComponents() {
-		return components;
-	}
+	std::vector<ComponentID>& getAllComponents();
 
-
-	template<typename T>
-	ComponentID addNewComponent() {
-		auto ptr = std::make_unique<T>();
-
-		ComponentID id = scene.registerComponent(ptr);
-
-		ptr->setOwner(this);
-
-		componentTypeMap[typeid(T)] = id;
-		components.push_back(id);
-
-    		if constexpr (std::is_same_v<T, TransformComponent>) {
-        		transform = ptr;
-    		}
-
-		return id;
-	}
  
-	void addChild(ObjectID childID) {
-		childrenIDs.push_back(childID);
-	}
+	void addChild(ObjectID childID);
 
 };

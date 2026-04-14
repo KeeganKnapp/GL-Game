@@ -1,12 +1,13 @@
 #include "Components/CameraComponent.h"
+#include "Engine/GameObject.h"
 
 
-	void CameraComponent::update(float dt) override {
+	void CameraComponent::update(float dt)  {
 		pos = ownerTransform->pos;	
 	}
 
 
-	void CameraComponent::setOwner(GameObject* obj) override {
+	void CameraComponent::setOwner(GameObject* obj)  {
 			owner = obj;
 			ownerTransform = obj->transform;
 	}
@@ -26,15 +27,15 @@
 			}
 			
 		}
-		std::string getScale() {
+	std::string CameraComponent::getScale() {
 			return "Scale: (" + std::to_string(scale.x) + ", " + std::to_string(scale.y) + ")";
-		}
-		std::string getRotation() {
+	}
+	std::string CameraComponent::getRotation() {
 			return "Rotation: " + std::to_string(rotation);
-		}
+	}
 
 
-	UIDefinition CameraComponent::getUI() override {
+	UIDefinition CameraComponent::getUI()  {
 		return {
 			UIElementType::ExpansionPanel,
 			"Camera",

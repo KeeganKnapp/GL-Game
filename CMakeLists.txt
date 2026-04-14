@@ -5,13 +5,34 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(App 
-	main.cpp
+
 	Engine/GameObject.cpp
+	Engine/PhysicsEngine.cpp
+	Engine/Scene.cpp
+
 	Rigging/Bone.cpp
 	Rigging/Character.cpp
 	Rigging/Animation.cpp
 	Rigging/Character.cpp
+
+	Components/CameraComponent.cpp
+	Components/CharacterRendererComponent.cpp
+	Components/PhysicsComponent.cpp
+	Components/RendererComponent.cpp
+	Components/TransformComponent.cpp
+
+	Rendering/RenderEngine.cpp
+
+	Windows/EditorWindow.cpp
+	Windows/GameWindow.cpp
+	Windows/ResourcesWindow.cpp
+	Windows/Window.cpp
+
 	Editor/GameObjectFactory.cpp
+
+	ui.cpp
+
+	main.cpp
 )
 
 target_link_libraries(App PRIVATE SDL2 GL freeimage glut SDL2_mixer)

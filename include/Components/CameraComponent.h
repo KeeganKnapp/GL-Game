@@ -10,11 +10,10 @@ class CameraComponent : public Component {
 
 		TransformComponent* ownerTransform;
 		glm::vec2 pos{0.0f, 0.0f};
-
 		glm::vec2 scale{1.0f, 1.0f};
 		GLfloat rotation = 0.0f;
 
-	void start() override;
+	void start() override {}
 
 	void update(float dt) override;
 
@@ -22,6 +21,10 @@ class CameraComponent : public Component {
 	void setOwner(GameObject* obj) override;
 
 	std::string getPos(int axis);
+
+	std::string getScale();
+
+	std::string getRotation();
 
 
 	UIDefinition getUI() override;

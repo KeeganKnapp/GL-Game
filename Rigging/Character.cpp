@@ -5,7 +5,8 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include <glm/gtc/type_ptr.hpp>
-#include "Character.h"
+#include "Rigging/Character.h"
+#include "Rigging/Bone.h"
 #include <nlohmann/json.hpp>
 
 using namespace std;

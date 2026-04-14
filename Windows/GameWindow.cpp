@@ -1,35 +1,22 @@
-#include "Windows/Window.h"
+#include "Windows/GameWindow.h"
+#include "Components/TransformComponent.h"
 #include "Components/CameraComponent.h"
 #include "Rendering/RenderEngine.h"
-#include "Engine/PhysicsEngine.h"
-#include "registry.h"
-
-#include <glm/ext/vector_float2.hpp>
-#include <tuple>
-#include <GL/glut.h>
-#include <GL/freeglut.h>
+#include "Windows/ResourcesWindow.h"
+#include <iostream>
+#include <string>
 
 
-class GameWindow : public Window {
-	public:
-		RenderEngine* renderEngine;
-		PhysicsEngine& physicsEngine;
-		GameObject* selectedObject = nullptr;
-		vector<UIElementID> widgets;
-
-		ObjectID testObject = 0;
-
-		GameWindow(const Rect& bounds, string name, RenderEngine* renderEngine, PhysicsEngine& physicsEngine ):
-			Window(bounds, name), renderEngine(renderEngine), physicsEngine(physicsEngine)
-
-		{}
+	GameWindow::GameWindow(const Rect& bounds, std::string name, RenderEngine* renderEngine ):
+		Window(bounds, name), renderEngine(renderEngine)
+	{}
 
 
-	void addUIElement(UIElementID id) override {
+	void GameWindow::addUIElement(UIElementID id)  {
 		widgets.push_back(id);
 	}
 
-	void onClick(std::tuple<glm::vec2, int, int> mouseClick) override {
+	void GameWindow::onClick(std::tuple<glm::vec2, int, int> mouseClick, ResourcesWindow* resourcesWindow, PrefabID id, Scene& scene) {
 
 		for(UIElementID id : widgets) {
 			UIElement* el = UIFactory::getUIElement(id);
@@ -41,8 +28,20 @@ class GameWindow : public Window {
 		int button = std::get<1>(mouseClick);
 		int state = std::get<2>(mouseClick);
 		if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
-			cout << "Click! " << endl;
-			testClickRender(pos);
+			std::cout << "Click! " << std::endl;
+			glm::vec2 world = getLocalPos(pos);
+
+			//load resourceWindows selected prefab
+			if(resourcesWindow->selectedPrefabID != -1) {
+				GameObjectPrefab* prefab = resourcesWindow->getPrefab(resourcesWindow->selectedPrefabID);
+				scene.loadGameObjectFromPrefab(prefab, world);
+				resourcesWindow->clearSelectedPrefab();
+			}
+
+			//select game object at position
+			else {
+				selectedObject = scene.getGameObjectAt(world);
+			}
 		}		
 
 		else if (button == GLUT_LEFT_BUTTON && state == GLUT_UP) {
@@ -51,7 +50,7 @@ class GameWindow : public Window {
 	}
 
 
-	void update(float dt, glm::vec2 mouse) override {
+	void GameWindow::update(float dt, glm::vec2 mouse)  {
 		Window::update(dt, mouse);
 
 		if(selectedObject) {
@@ -59,38 +58,30 @@ class GameWindow : public Window {
 		}
 	}
 
-	void testClickRender(glm::vec2 mouse) {
-		glm::vec2 world = getLocalPos(mouse);
-		selectedObject = physicsEngine.getGameObjectAt(world);
-		cout << world.x << " " << world.y << endl;
-		if(selectedObject != nullptr)
-			cout << "Found! " << selectedObject->name << endl;
 
-		//physicsEngine.getGameObject(testObject)->transform->pos = world;
-
-	}
-
-
-	glm::vec2 getLocalPos(glm::vec2 mouse) {
-		glm::vec2 localPos = mouse - pixelBounds.pos;
+	glm::vec2 GameWindow::getLocalPos(glm::vec2 mouse) {
+				glm::vec2 localPos = mouse - pixelBounds.pos;
 		glm::vec2 normalizedPos = localPos / pixelBounds.scale;
 		glm::vec2 halfDims(aspect*1000.0f, 1000.0f);
 		glm::vec2 view(-halfDims.x + normalizedPos.x * (2.0f * halfDims.x),
 		 		halfDims.y - normalizedPos.y * (2.0f * halfDims.y));
 
-		glm::vec2 world;
-		if(renderEngine->camera)
-			world = view + renderEngine->camera->pos;
-		else
-			cout << "render engine camera not initialized" << endl;
 
-		glm::vec2 screenDrawPos = world - renderEngine->camera->pos;
-		//return screenDrawPos;
+		CameraComponent* camera;
+		camera = renderEngine->camera;
+
+
+		glm::vec2 world;
+		if(camera)
+			world = view + camera->pos;
+		else
+			std::cout << "render engine camera not initialized" << std::endl;
+
 		return world;
 	}
 
 /*
-	GameObject* getClick(std::tuple<glm::vec2, int, int> mouseClick) {
+	GameObject* GameWindow::getClick(std::tuple<glm::vec2, int, int> mouseClick) {
 		glm::vec2 pos = std::get<0>(mouseClick);
 		if(!checkHover(pos)) return nullptr;
 
@@ -103,7 +94,7 @@ class GameWindow : public Window {
 	}
 */
 
-    	void render(glm::vec2 screenDim) override {
+    	void GameWindow::render(glm::vec2 screenDim)  {
 		Window::render(screenDim);		
 
 		if(renderEngine != nullptr)
@@ -132,6 +123,3 @@ class GameWindow : public Window {
 
 
 
-
-
-};

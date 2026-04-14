@@ -1,6 +1,6 @@
 #pragma once
-#include <memory>
 #include <unordered_map>
+#include <memory>
 
 using ObjectID = unsigned int;
 using WindowID = unsigned int;
@@ -16,11 +16,13 @@ public:
 		IDType id = nextID++;
 		objects[id] = std::move(obj);
 		return id;
-	}
+	};
+
 
 	T& get(IDType id) {
 		return *objects.at(id);
-	}
+	};
+
 
 	T* tryGet(IDType id) {
 		auto it = objects.find(id);
@@ -28,18 +30,15 @@ public:
 			return it->second.get();
 		}
 		return nullptr;
-	}
+	};
 
-	auto& getAll() {
+	const auto& getAll() {
 		return objects;	
-	}
+	};
 
 	void remove(IDType id) {
 		objects.erase(id);
-	}
-
-
-
+	};
 private:
 	IDType nextID = 0;
 	std::unordered_map<IDType, std::unique_ptr<T>> objects;

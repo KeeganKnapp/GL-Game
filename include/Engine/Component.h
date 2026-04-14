@@ -1,9 +1,8 @@
 #pragma once
 #include <string>
 #include "ui-bridge.h"
-#include "Engine/GameObject.h"
 
-
+class GameObject;
 
 class Component {
 	public:

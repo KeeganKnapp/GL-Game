@@ -1,13 +1,13 @@
 #include "Components/PhysicsComponent.h"
+#include "Components/TransformComponent.h"
+#include "Engine/GameObject.h"
 
-void PhysicsComponent::setOwner(GameObject* obj) override {
+void PhysicsComponent::setOwner(GameObject* obj)  {
 	owner = obj;
 	ownerTransform = obj->transform;
 }
 
-void PhysicsComponent::applyForce(glm::vec2 force); //callback to physics engine to update positioning, no use for now
-
-UIDefinition PhysicsComponent::getUI() override {
+UIDefinition PhysicsComponent::getUI()  {
 	return {
 		UIElementType::ExpansionPanel,
 		"Physics",

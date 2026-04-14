@@ -8,21 +8,36 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "Engine/GameObject.h"
 #include "Components/TransformComponent.h"
+#include "Engine/Scene.h"
+
 
 using namespace std;
 
 
-GameObject::GameObject(Registry<Component, ComponentID>& componentRegistry) : componentRegistry(componentRegistry) {
+GameObject::GameObject(Scene& scene) : scene(scene) {
 	repeatX = 64.0f;
 	repeatY = 64.0f;
 
 	//create a transform
-	auto transformPtr = std::make_unique<TransformComponent>();
-	ComponentID transformID = addComponent(std::move(transformPtr));
+	ComponentID transformID = addNewComponent<TransformComponent>();
 	transform = getComponent<TransformComponent>();
 
 	isSolid = false;
 }
+
+
+vector<ComponentID>& GameObject::getAllComponents() {
+	return components;
+}
+
+
+
+
+void GameObject::addChild(ObjectID childID) {
+	childrenIDs.push_back(childID);
+}
+
+
 
 
 

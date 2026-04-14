@@ -4,6 +4,8 @@
 #include <GL/gl.h>
 #include <glm/glm.hpp>
 
+class TransformComponent;
+
 class PhysicsComponent : public Component {
 	public:
 		TransformComponent* ownerTransform;
@@ -14,7 +16,7 @@ class PhysicsComponent : public Component {
 		bool grounded = false;
 		float mass = 1.0f;
 
-	void setOwner(GameObject* obj) override {
+	void setOwner(GameObject* obj) override;
 
 	void applyForce(glm::vec2 force); //callback to physics engine to update positioning, no use for now
 		

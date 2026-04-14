@@ -1,7 +1,8 @@
 #include "Engine/Scene.h"
+#include "Components/CameraComponent.h"
+#include "Engine/GameObject.h"
+#include "Editor/GameObjectFactory.h"
 
-
-Scene::Scene() = default;
 
 	//for use only updating logic part of the engine, not rendering
 	void Scene::update(float deltaTime) {
@@ -22,12 +23,12 @@ Scene::Scene() = default;
 
 
 	ObjectID Scene::createGameObject() {
-		auto uptr = std::make_unique<GameObject>(componentRegistry);
+		auto uptr = std::make_unique<GameObject>(*this);
 		return gameObjectRegistry.add(std::move(uptr));
 	}
 
 	ObjectID Scene::loadGameObjectFromPrefab(GameObjectPrefab* prefab, glm::vec2 pos) {
-		GameObject* obj = GameObjectFactory::create(*prefab, componentRegistry);	
+		GameObject* obj = GameObjectFactory::create(*prefab, *this);	
 		obj->transform->pos = pos;
 		return addGameObject(obj);
 	}
@@ -41,7 +42,7 @@ Scene::Scene() = default;
 		return gameObjectRegistry.tryGet(id);
 	}
 
-	auto& Scene::getAllGameObjects() {
+	const std::unordered_map<ObjectID, std::unique_ptr<GameObject>>& Scene::getAllGameObjects() {
 		return gameObjectRegistry.getAll();
 	}
 
@@ -66,14 +67,6 @@ Scene::Scene() = default;
 		return nullptr;
 	}
 
-	template<typename T>
-	ComponentID Scene::registerComponent(std::unique_ptr<T> component) {
-		if (!component) {
-        		throw std::invalid_argument("addComponent received null component");
-    		}
-
-		ComponentID id = componentRegistry.add(std::move(component));
-	}
 
 	Component* Scene::getComponent(ComponentID id) {
 		return componentRegistry.tryGet(id);

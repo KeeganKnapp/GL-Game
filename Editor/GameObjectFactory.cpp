@@ -1,10 +1,18 @@
 #include "Editor/GameObjectFactory.h"
+#include "Editor/GameObjectPrefab.h"
+#include "Engine/GameObject.h"
+#include "Components/TransformComponent.h"
+#include "Components/PhysicsComponent.h"
+#include "Components/CameraComponent.h"
+#include "Components/RendererComponent.h"
+#include "Components/CharacterRendererComponent.h"
+
 
 #include <stdexcept>
 
 GameObject* GameObjectFactory::create(
 	const GameObjectPrefab& prefab,
-	Scene scene
+	Scene& scene
 ) {
 	auto obj = new GameObject(scene);
 

@@ -172,12 +172,6 @@ void display() {
 		obj->render({WIN_W, WIN_H});
 	}
 
-	/*
-	gameWindow->render({WIN_W, WIN_H});
-	hierarchy->render({WIN_W, WIN_H});
-	inspector->render({WIN_W, WIN_H});
-	resources->render({WIN_W, WIN_H});
-	*/
 
 
 
@@ -570,6 +564,11 @@ void sim() {
 	if(gameWindow)  gameWindow->update(dt, mouse);
 	if(resources)	resources->update(dt, mouse);
 
+
+	if(renderEngine) {
+		renderEngine->update(dt);
+	}
+
 }
 
 
@@ -780,10 +779,12 @@ void init(void) {
 
 	//add prefabs to resources window
 	auto resourcesWindow = dynamic_cast<ResourcesWindow*>(windows.tryGet(ResourcesID));
-	for(int i = 0; i < 2; i++) {
+	for(int i = 0; i < 4; i++) {
 		resourcesWindow->addPrefab(prefabsPtr[i]);
 	}
 
+
+	world.loadGameObjectFromPrefab(prefabsPtr[3], {0.0f, 0.0f} );
 
 	//world.load();
 

@@ -1,8 +1,13 @@
-#include "Bone.h"
-#include "Animation.h"
+#include "Rigging/Bone.h"
+#include "Rigging/Animation.h"
+#include "Rigging/Character.h"
+#include "nlohmann/json.hpp"
 #include <iostream>
 #include <fstream>
+#include <algorithm>
+#include <vector>
 
+using json = nlohmann::json_abi_v3_12_0::json;
 
 void Animation::addKeyframe(Bone* bone, float time, float rotation)
 {
@@ -35,7 +40,7 @@ void Animation::addKeyframe(Bone* bone, float time, float rotation)
 		duration = totalDuration;
 	}
 
-	vector<pair<float, float>> interpolatedFrames;
+	std::vector<std::pair<float, float>> interpolatedFrames;
 	for (float i = 0.0; i <= totalDuration; i += 0.1f) {
 		//fill in time gaps with linearly interpolated frames
 		auto it = std::lower_bound(frames.begin(), frames.end(), std::make_pair(i, 0),
@@ -63,7 +68,7 @@ void Animation::applyKeyframe()
 {
 	for (auto& pair : keyframes) {
 		Bone* bone = pair.first;
-		vector<std::pair<float, float>>& frames = pair.second;
+		std::vector<std::pair<float, float>>& frames = pair.second;
 
 		auto it = std::lower_bound(frames.begin(), frames.end(), std::make_pair(currentTime, 0),
 			     [](const std::pair<float, float>& a, const std::pair<float, float>& b) {
@@ -100,7 +105,7 @@ void Animation::createAnimationFromJson(Animation* animation, std::string animNa
 
 	std::cout << "collected bones: ";
 	for(Bone* b : boneList) 
-		cout << b->name << endl;
+		std::cout << b->name << std::endl;
 
 	for(auto& [boneName, keyframes] : j["tracks"].items()) {
 		Bone* found = nullptr;
@@ -112,14 +117,14 @@ void Animation::createAnimationFromJson(Animation* animation, std::string animNa
 		}
 
 		if(!found) {
-			std::cout << "Bone " << boneName << " not found" << endl;
+			std::cout << "Bone " << boneName << " not found" << std::endl;
 			continue;
 		}
 
 		for (auto& kf : keyframes) {
 			float time = kf["time"];
 			float rotation = kf["rotation"];
-			std::cout << "Adding keyframe to" << boneName << "at time " << time << endl;
+			std::cout << "Adding keyframe to" << boneName << "at time " << time << std::endl;
 			animation->addKeyframe(found, time, rotation);
 		}
 		

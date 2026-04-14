@@ -1,7 +1,7 @@
 #include "Components/TransformComponent.h"
 
 
-static std::string TransformComponent::getName() { return "Transform"; }
+std::string TransformComponent::getName() { return "Transform"; }
 std::string TransformComponent:: getComponentName() { return getName(); }
 
 std::string TransformComponent:: getPos(int axis) {

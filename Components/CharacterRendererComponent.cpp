@@ -1,16 +1,19 @@
 #include "Components/CharacterRendererComponent.h"
+#include "Components/TransformComponent.h"
+#include "Engine/GameObject.h"
+#include <algorithm>
 
 
 	void CharacterRendererComponent::setRoot(Bone* rt) {
 		root = rt;
 	}
 
-	void CharacterRendererComponent::setOwner(GameObject* obj) override {
+	void CharacterRendererComponent::setOwner(GameObject* obj)  {
 		owner = obj;
 		ownerTransform = obj->transform;
 	}
 
-	UIDefinition CharacterRendererComponent::getUI() override {
+	UIDefinition CharacterRendererComponent::getUI()  {
 		return {
 			UIElementType::ExpansionPanel,
 			"Character Renderer",

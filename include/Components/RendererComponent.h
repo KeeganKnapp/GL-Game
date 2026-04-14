@@ -1,10 +1,11 @@
 #pragma once
-#include "Components/TransformComponent.h"
+#include "Engine/Component.h"
 #include <GL/glut.h>
 #include <GL/freeglut.h>
 
-#include "Engine/GameObject.h"
-
+class GameObject;
+class TransformComponent;
+struct UIDefinition;
 
 class RendererComponent : public Component {
 	public:
