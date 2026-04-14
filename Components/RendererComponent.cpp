@@ -1,0 +1,52 @@
+#include "Components/RendererComponent.h"
+
+void RendererComponent::setTexture(GLuint id) {
+	texID = id;
+}
+
+void RendererComponent::start() override {
+}
+
+UIDefinition getUI() override {
+	return {
+		UIElementType::ExpansionPanel,
+		"Renderer",
+		{
+			{UIElementType::Element, "Texture ID: " + std::to_string(texID)}
+		}
+	};
+}
+
+void RendererComponent::setOwner(GameObject* obj) override {
+	owner = obj;
+	ownerTransform = obj->transform;
+}
+
+void RendererComponent::render() {
+	glPushMatrix();
+	glTranslatef(ownerTransform->pos.x, ownerTransform->pos.y, 0.0f);
+
+	glEnable(GL_TEXTURE_2D);
+
+	glBindTexture(GL_TEXTURE_2D, texID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+	float tileW = 64.0f;
+	float tileH = 64.0f;
+
+	float u = ownerTransform->scale.x / tileW;
+	float v = ownerTransform->scale.y / tileH;
+
+	glBegin(GL_QUADS);
+	glTexCoord2f(0.0f, 0.0f); glVertex2f(-ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
+	glTexCoord2f(u,    0.0f); glVertex2f( ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
+	glTexCoord2f(u,    v);    glVertex2f( ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
+	glTexCoord2f(0.0f, v);    glVertex2f(-ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
+	glEnd();
+
+	glPopMatrix();
+	glDisable(GL_TEXTURE_2D);
+}
+
+

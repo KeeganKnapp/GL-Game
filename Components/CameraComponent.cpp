@@ -1,28 +1,17 @@
-#pragma once
-#include "Engine/Component.h"
-#include "TransformComponent.h"
-#include <GL/gl.h>
-#include <glm/glm.hpp>
-#include <typeindex>
+#include "Components/CameraComponent.h"
 
-class CameraComponent : public Component {
-	TransformComponent* ownerTransform;
 
-	public:
-		glm::vec2 pos{0.0f, 0.0f};
-
-		glm::vec2 scale{1.0f, 1.0f};
-		GLfloat rotation = 0.0f;
-
-	void start() override {
-		ownerTransform = owner->getComponent<TransformComponent>();
-	}
-
-	void update(float dt) override {
+	void CameraComponent::update(float dt) override {
 		pos = ownerTransform->pos;	
 	}
 
-	std::string getPos(int axis) {
+
+	void CameraComponent::setOwner(GameObject* obj) override {
+			owner = obj;
+			ownerTransform = obj->transform;
+	}
+
+	std::string CameraComponent::getPos(int axis) {
 			try {
 				if(axis > 1 || axis < 0) {
 					throw std::out_of_range("Arg must be within range of pos axes");
@@ -45,7 +34,7 @@ class CameraComponent : public Component {
 		}
 
 
-	UIDefinition getUI() override {
+	UIDefinition CameraComponent::getUI() override {
 		return {
 			UIElementType::ExpansionPanel,
 			"Camera",
@@ -62,4 +51,3 @@ class CameraComponent : public Component {
 		};
 	}
 
-};

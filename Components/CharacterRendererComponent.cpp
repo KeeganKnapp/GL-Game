@@ -1,20 +1,16 @@
-#include "Rigging/Bone.h"
-#include <GL/glut.h>
-#include <GL/freeglut.h>
-#include "glm/glm.hpp"
-#include <glm/gtc/type_ptr.hpp>
+#include "Components/CharacterRendererComponent.h"
 
-class CharacterRendererComponent : public Component {
-	public:
-		Bone* root;	
-		glm::vec2 position;
 
-	CharacterRendererComponent(Bone* root) {
-		this->root = root;
-
+	void CharacterRendererComponent::setRoot(Bone* rt) {
+		root = rt;
 	}
 
-	UIDefinition getUI() override {
+	void CharacterRendererComponent::setOwner(GameObject* obj) override {
+		owner = obj;
+		ownerTransform = obj->transform;
+	}
+
+	UIDefinition CharacterRendererComponent::getUI() override {
 		return {
 			UIElementType::ExpansionPanel,
 			"Character Renderer",
@@ -25,7 +21,7 @@ class CharacterRendererComponent : public Component {
 	}
 
 
-	void render() {
+	void CharacterRendererComponent::render() {
 
 		position = owner->transform->pos;
 		glm::vec2 scale = owner->transform->scale;
@@ -41,6 +37,7 @@ class CharacterRendererComponent : public Component {
 
 
 		glEnable(GL_TEXTURE_2D);
+
 		if(!root) {
 			return;
 		}
@@ -60,4 +57,3 @@ class CharacterRendererComponent : public Component {
 		glDisable(GL_TEXTURE_2D);
 	}
 
-};

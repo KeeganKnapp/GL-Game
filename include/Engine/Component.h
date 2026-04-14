@@ -1,13 +1,18 @@
+#pragma once
 #include <string>
 #include "ui-bridge.h"
-#pragma once
+#include "Engine/GameObject.h"
 
-class GameObject;
+
 
 class Component {
 	public:
 		GameObject* owner = nullptr;
 		virtual ~Component() = default;
+
+		virtual void setOwner(GameObject* obj) {
+			owner = obj;
+		}
 
 		virtual void start() {}
 
