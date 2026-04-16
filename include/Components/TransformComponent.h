@@ -21,6 +21,10 @@ class TransformComponent : public Component {
 		std::string getScale();
 
 		std::string getRotation();
+
+		void setPos(std::string value, int index);
+
+		void setScale(std::string value, int index);
 		
 		
 		UIDefinition getUI();

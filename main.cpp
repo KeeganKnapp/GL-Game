@@ -6,6 +6,7 @@
 #include <iostream>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
+#include "Components/ControlsComponent.h"
 #include "Engine/GameObject.h"
 #include "Engine/Scene.h"
 #include "Windows/GameWindow.h"
@@ -16,6 +17,7 @@
 #include "Engine/PhysicsEngine.h"
 #include "Editor/GameObjectPrefab.h"
 #include "Rigging/Character.h"
+#include "Input/InputManager.h"
 #include "Editor/GameObjectFactory.h"
 #include "registry.h"
 #include "Rigging/Animation.h"
@@ -52,6 +54,7 @@ unsigned int HierarchyID;
 unsigned int ResourcesID;
 unsigned int GameWindowID;
 unsigned int InspectorID;
+unsigned int ToolBarID;
 
 unsigned int testID;
 
@@ -63,13 +66,16 @@ glm::vec2 mouse;
 
 UIFactory& uiFactory = UIFactory::instance();
 
-Scene world;
 
 //PhysicsEngine physicsEngine;
 //PhysicsComponent * pcmain;
 
 //RenderEngine * renderEngine;
 //CharacterRendererComponent * rendermain;
+
+InputManager inputManager;
+
+Scene world;
 
 PhysicsEngine* physicsEngine;
 RenderEngine* renderEngine;
@@ -90,7 +96,7 @@ GLuint texID[11];
 
 
 
-GameObjectPrefab** prefabsPtr = new GameObjectPrefab*[4];
+GameObjectPrefab** prefabsPtr = new GameObjectPrefab*[3];
 
 char * textureFileNames[11] = {
 	(char*)"Sprites/Head.PNG",
@@ -106,51 +112,7 @@ char * textureFileNames[11] = {
 	(char*)"Sprites/Finish.png"
 };
 
-/*
-void drawAxes() {
-	glDisable(GL_TEXTURE_2D);
-	//y
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glBegin(GL_LINES);
-		glVertex2f(mainCharacter->x, mainCharacter->y-400);
-		glVertex2f(mainCharacter->x, mainCharacter->y);
-	glEnd();
 
-	//y arrow
-	glBegin(GL_TRIANGLES);
-		glVertex2f(mainCharacter->x-10, mainCharacter->y-400);
-		glVertex2f(mainCharacter->x, mainCharacter->y-415);
-		glVertex2f(mainCharacter->x+10, mainCharacter->y-400);
-	glEnd();
-
-	glColor3f(1.0f, 0.0f, 0.0f);
-	glBegin(GL_LINES);
-		glVertex2f(mainCharacter->x, mainCharacter->y);
-		glVertex2f(mainCharacter->x+400, mainCharacter->y);
-	glEnd();
-
-	//y arrow
-	glBegin(GL_TRIANGLES);
-		glVertex2f(mainCharacter->x+400, mainCharacter->y-10);
-		glVertex2f(mainCharacter->x+415, mainCharacter->y);
-		glVertex2f(mainCharacter->x+400, mainCharacter->y+10);
-	glEnd();
-	//x 
-	glBegin(GL_LINES);
-		glVertex2f(WIN_W/2, WIN_H/2);
-		glVertex2f(WIN_W/2 + 100, WIN_H/2);
-	glEnd();
-
-	//x arrow
-	glBegin(GL_TRIANGLES);
-		glVertex2f(WIN_W/2 + 100, WIN_H/2-5);
-		glVertex2f(WIN_W/2 + 105, WIN_H/2);
-		glVertex2f(WIN_W/2 + 100, WIN_H/2+5);
-	glEnd();
-	
-	glDisable(GL_TEXTURE_2D);
-}
-*/
 
 void display() {
 	glBindTexture(GL_TEXTURE_2D, texID[frame]);
@@ -201,67 +163,6 @@ void nextTrack() {
 
 void initGameObjects() {
 
-
-
-/*
-	ObjectID mainID = physicsEngine.createGameObject(world.componentRegistry);
-	auto mainCharacter = physicsEngine.getGameObject(mainID);
-
-	//main character physics
-	auto pc = std::make_unique<PhysicsComponent>();
-	ComponentID mainCharPhysicsID = mainCharacter->addComponent(
-		std::make_unique<PhysicsComponent>()
-	);
-	pcmain = mainCharacter->getComponent<PhysicsComponent>();
-	pcmain->useGravity = true;
-
-	if(mainCharacter->transform) {
-		mainCharacter-> transform->scale.y = 300;
-		mainCharacter->transform->pos.x = 0;
-		mainCharacter-> transform->scale.x = 120;
-	}
-
-
-
-	mainCharacter->name = "mainCharacter";
-	
-	auto mainCharRender = std::make_unique<CharacterRendererComponent>(mainRootBone);
-	mainCharacter->addComponent(std::move(mainCharRender));
-
-*/
-	
-/*
-	ObjectID cameraID = physicsEngine.createGameObject(world.componentRegistry);
-	auto cameraObj = physicsEngine.getGameObject(cameraID);
-	cameraObj->name = "camera";
-
-	auto cameraComponent = std::make_unique<CameraComponent>();	
-	cameraObj->addComponent(std::move(cameraComponent));
-	
-	mainCharacter->addChild(cameraID);
-
-	ObjectID floorID = physicsEngine.createGameObject(world.componentRegistry);
-	auto floor = physicsEngine.getGameObject(floorID);
-	floor->transform->pos.y = 500;
-	floor->transform->scale.x = 10000;
-	floor->transform->scale.y = 100;
-	floor->isSolid = true;
-	floor->name = "floor";
-	floor->texID = 9;
-	auto floorRender = floor->addComponent(std::make_unique<RendererComponent>(9));
-
-	
-	ObjectID testID = physicsEngine.createGameObject(world.componentRegistry);
-	auto test = physicsEngine.getGameObject(testID);
-	test->transform->pos.x = 300;
-	test->transform->pos.y = 100;
-	test->transform->scale.x = 300;
-	test->transform->scale.y = 100;
-	test->isSolid = true;
-	test->name = "platform0";
-	test->texID = 9;
-	auto testRender = test->addComponent(std::make_unique<RendererComponent>(9));
-*/
 }
 
 void initCharacter() {
@@ -546,28 +447,40 @@ void sim() {
 
 	world.update(dt);
 
-	if(mouseClicks.size() > 0) {
-		
-		std::tuple<glm::vec2, int, int> mouseClick = mouseClicks.front();
-		mouseClicks.pop();
 
-
-		hierarchy->onClick(mouseClick);
-		inspector->onClick(mouseClick);
-		resources->onClick(mouseClick);
-		gameWindow->onClick(mouseClick, resources, resources->selectedPrefabID, world);
+	if(inputManager.isMouseButtonDown(GLUT_LEFT_BUTTON)) {
+		std::cout << "mouse button is down" << std::endl;
 	}
 
 
-	if(inspector)   inspector->update(dt, mouse);
-	if(hierarchy)   hierarchy->update(dt, mouse);
-	if(gameWindow)  gameWindow->update(dt, mouse);
-	if(resources)	resources->update(dt, mouse);
+	hierarchy->onClick(inputManager);
+	inspector->onClick(inputManager);
+	resources->onClick(inputManager);
+
+	if(!physicsEngine->enabled)
+		gameWindow->onClick(inputManager, prefabRegistry);
+	else
+		gameWindow->onClick(inputManager);
+
+
+	if(inspector)   inspector->update(dt, inputManager);
+	if(hierarchy)   hierarchy->update(dt, inputManager);
+	if(gameWindow)  gameWindow->update(dt, inputManager);
+	if(resources)	resources->update(dt, inputManager);
+
 
 
 	if(renderEngine) {
 		renderEngine->update(dt);
 	}
+
+	if(physicsEngine) {
+		physicsEngine->update(dt);
+	}
+
+
+
+
 
 }
 
@@ -612,10 +525,12 @@ void init(void) {
 	initGameObjects();
 
 
-	renderEngine = new RenderEngine(world.componentRegistry);
-	physicsEngine = new PhysicsEngine(world.gameObjectRegistry);
+	renderEngine = new RenderEngine(world);
+	physicsEngine = new PhysicsEngine(world);
 
-
+	ComponentID pausedCameraID = world.registerComponent(std::make_unique<CameraComponent>());
+	renderEngine->pausedCamera = dynamic_cast<CameraComponent*>(world.getComponent(pausedCameraID));
+	renderEngine->pausedCamera->editorCamera = true;
 
 	//send physics engine to render engine for now	
 	//renderEngine = new RenderEngine(world.componentRegistry);
@@ -623,9 +538,9 @@ void init(void) {
 	GameWindowID = windows.add(std::make_unique<GameWindow>(
 		Rect{{0.25f, 0.3f}, {0.5f, 0.5f}}, 
 		"Game",
-		renderEngine
+		renderEngine,
+		world
 	));
-
 	//dynamic_cast<GameWindow*>(windows.tryGet(GameWindowID))->testObject = gameObjects.tryGet(testID);
 
 	HierarchyID = windows.add(std::make_unique<EditorWindow>(
@@ -643,53 +558,79 @@ void init(void) {
 		prefabRegistry
 	));
 
-	//load all gameobjects into Hierarchy UI
-	auto hierarchy = windows.tryGet(HierarchyID);
-	for(auto& [id, ptr] : world.getAllGameObjects()) {
-		GameObject* obj = ptr.get();
-		UIDefinition uidef {
-			.type  =  UIElementType::Button,
-			.label = obj->name,
-			.children = {},
-			.onClickCallback = [id] () {
-				auto inspector = windows.tryGet(InspectorID);
-				if(inspector) {
-				inspector->clearUIElements();
-				inspector->addUIElement(
-     					UIFactory::createUIForGameObject(id, world.gameObjectRegistry, world.componentRegistry)
-				);
-				}
-				else
-					cout << "Inspector window not found!" << endl;
-			},
-			.onToggleCallback = nullptr,
-			.readOnlyValueCallback = nullptr
-		};
+	ToolBarID = windows.add(std::make_unique<EditorWindow>(
+		Rect{{0.0f, 0.8f}, {1.0f, 0.2f}},
+		"Tools"
+	));
+	
+	EditorWindow* inspector = dynamic_cast<EditorWindow*>(windows.tryGet(InspectorID));		
+	EditorWindow* hierarchy = dynamic_cast<EditorWindow*>(windows.tryGet(HierarchyID));
+	GameWindow* gameWindow = dynamic_cast<GameWindow*>(windows.tryGet(GameWindowID));
+	ResourcesWindow* resources = dynamic_cast<ResourcesWindow*>(windows.tryGet(ResourcesID));
+	EditorWindow* toolBar = dynamic_cast<EditorWindow*>(windows.tryGet(ToolBarID));
 
-		UIElementID elID = UIFactory::createUIFromDefinition(uidef);
+	resources->subscribeToClickUI(
+		[gameWindow] (PrefabID id) {
+			if(gameWindow) {
+				gameWindow->UIClickHandler(id);
+			}
+	});
 
-		hierarchy->addUIElement(elID);	
-	}
+	gameWindow->subscribeToClickUI(
+		[hierarchy] (UIElementID id) {
+			if(hierarchy) {
+				hierarchy->UIClickHandler(id);
+			}
+	});
 
+	hierarchy->subscribeToClickUI (
+		[] (UIElementID id) {
+			ObjectID gobjID = 
+				dynamic_cast<UIValueButton*>(UIFactory::getUIElement(id))->value;
+
+			GameObject* gobj = world.getGameObject(gobjID);
+			renderEngine->selectedObjectID = gobjID;	
+
+			if(renderEngine->pausedCamera)
+				renderEngine->pausedCamera->pos = gobj->transform->pos;
+
+		});
+
+
+	hierarchy->subscribeToClickUI(
+		[inspector] (UIElementID id) {
+			if(inspector) {
+				std::cout << "inspector callback called" << std::endl;
+				ObjectID gobjID = 
+					dynamic_cast<UIValueButton*>(UIFactory::getUIElement(id))->value;
+				
+				UIElementID elID = UIFactory::createUIForGameObject(gobjID, world);
+
+				inspector->clearUIElements(); 
+				inspector->addUIElement(elID);
+			}
+	});
+	
 	//pause/play
-		UIDefinition pauseDef {
-			.type  =  UIElementType::Button,
-			.label = "pause?",
-			.children = {},
-			.onClickCallback = [] () {
-				physicsEngine->enabled = !physicsEngine->enabled;
-			},
-			.onToggleCallback = nullptr,
-			.readOnlyValueCallback = nullptr
-		};
-
+	UIDefinition pauseDef {
+		.type  =  UIElementType::Button,
+		.label = "pause?",
+		.children = {},
+		.onClickCallback = [=] () {
+			std:: cout << "paused" << std::endl;
+			physicsEngine->enabled = !physicsEngine->enabled;
+			renderEngine->paused = !renderEngine->paused;
+			world.paused = !world.paused;
+		}
+	};
 	UIElementID pauseID = UIFactory::createUIFromDefinition(pauseDef);
 	UIFactory::getUIElement(pauseID)->bounds = {{0.45f, 0.96f}, {0.1f, 0.04f}};
+	gameWindow->addUIElement(pauseID);
 
-	windows.tryGet(GameWindowID)->addUIElement(pauseID);
 
+
+	world.setInputManager(inputManager);
 	world.start();	
-
 
 	prefabsPtr[0] = new GameObjectPrefab
 	{
@@ -701,11 +642,6 @@ void init(void) {
 			.pos = glm::vec2(0.0f, 500.0f),
 			.scale = glm::vec2(10000.0f, 100.0f),
 			.rotation = 0.0f
-		},
-		.physics = PhysicsPrefab{
-			.useGravity = false,
-			.grounded = false,
-			.mass = 1.0f
 		},
 		.renderer = RendererPrefab{
 			.texID = 9
@@ -723,11 +659,6 @@ void init(void) {
 			.pos = glm::vec2(300.0f, 100.0f),
 			.scale = glm::vec2(300.0f, 100.0f),
 			.rotation = 0.0f
-		},
-		.physics = PhysicsPrefab{
-			.useGravity = false,
-			.grounded = false,
-			.mass = 1.0f
 		},
 		.renderer = RendererPrefab{
 			.texID = 9
@@ -747,46 +678,42 @@ void init(void) {
 			.rotation = 0.0f
 		},
 		.physics = PhysicsPrefab{
-			.useGravity = false,
+			.useGravity = true,
 			.grounded = false,
 			.mass = 1.0f
 		},
 		.characterRenderer = CharacterRendererPrefab{
 			.root = mainRootBone
-		}
-		
-	};
-
-	prefabsPtr[3] = new GameObjectPrefab
-	{
-		.name = "camera",
-		.repeatX = 64.0f,
-		.repeatY = 64.0f,
-		.isSolid = false,
-		.transform = TransformPrefab{
-			.pos = glm::vec2(0.0f, 0.0f),
-			.scale = glm::vec2(0.0f, 0.0f),
-			.rotation = 0.0f
 		},
-		.camera = CameraPrefab{
+		.camera = CameraPrefab {
 			.pos = {0.0f, 0.0f},
 			.scale = {1.0f, 1.0f},
-			.rotation = 0.0f
+			.rotation = 0.0f	
+		},
+		.controls = ControlsPrefab {
+			
 		}
 		
 	};
 
 
+	//ON BOOT UI ELEMENTS
 	//add prefabs to resources window
 	auto resourcesWindow = dynamic_cast<ResourcesWindow*>(windows.tryGet(ResourcesID));
-	for(int i = 0; i < 4; i++) {
+	for(int i = 0; i < 3; i++) {
 		resourcesWindow->addPrefab(prefabsPtr[i]);
 	}
 
 
-	world.loadGameObjectFromPrefab(prefabsPtr[3], {0.0f, 0.0f} );
 
-	//world.load();
+	UIDefinition fileDef {
+		.type  =  UIElementType::ExpansionPanel,
+		.label = "File",
+		.children = {},
+	};
+	toolBar->addUIElement(UIFactory::createUIFromDefinition(fileDef));
+
+
 
 	//music
 	Mix_Music* music = NULL;
@@ -810,7 +737,7 @@ void init(void) {
 		return;
 	}
 	
-	nextTrack();
+//	nextTrack();
 }
 
 void timer(int v)
@@ -820,6 +747,7 @@ void timer(int v)
 
 	while (accumulator >= dt) {
 		sim();
+		inputManager.endFrame();
 		accumulator -= dt;
 	}
 
@@ -827,96 +755,40 @@ void timer(int v)
 	glutTimerFunc(10, timer, v); 
 }
 
-/*
 void onSpecialKeyPress(int key, int x, int y) {
-	switch (key) {
-		case GLUT_KEY_LEFT:
-			//mainCharacter->vx = -300;
-			pcmain->velocity.x = -300;
-			break;
-		case GLUT_KEY_RIGHT:
-			pcmain->velocity.x = 300;
-			break;
-		case GLUT_KEY_UP:
-			break;
-		case GLUT_KEY_DOWN:
-			//mainCharacter->vy = 100;
-			break;
-	}
-	glutPostRedisplay();
+	inputManager.setSpecialKeyDown(key, true);
 }
 
 void onSpecialUp(int key, int x, int y) {
-	switch (key) {
-		case GLUT_KEY_LEFT:
-			pcmain->velocity.x = 0;
-			break;
-		case GLUT_KEY_RIGHT:
-			pcmain->velocity.x = 0;
-			break;
-		case GLUT_KEY_UP:
-			//mainCharacter->vy = 0;
-			break;
-		case GLUT_KEY_DOWN:
-			//mainCharacter->vy = 0;
-			break;
-	}
-
+	inputManager.setSpecialKeyDown(key, false);
 }
 
 void onKeyUp(unsigned char key, int x, int y) {
-	switch(key) {
-		case 'a':
-			pcmain->velocity.x = 0;
-			break;
-		case 'd':
-			pcmain->velocity.x = 0;
-			break;
-	}
+	inputManager.setKeyDown(key, false);
 }
 
 void onKeyDown(unsigned char key, int x, int y) {
-	switch(key) {
-		case 32: //space
-			if(pcmain->grounded) {
-				pcmain->velocity.y = -700;
-			}
-			break;
-		case 'a':
-			pcmain->velocity.x = -300;
-			break;
-		case 'd':
-			pcmain->velocity.x = 300;
-			break;
-		case 27: //esc
-			break;
-		case 13: //enter
-			break;
-	}
+	inputManager.setKeyDown(key, true);
 }
-*/
 
 void mouseDragCallback(int x, int y) {
-	mouse.x = x;
-	mouse.y = glutGet(GLUT_WINDOW_HEIGHT) - y;
+	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y );
 	printf("Mouse drag at: %f, %f\n", mouse.x, mouse.y);
 }
 
 void mouseMoveCallback(int x, int y) {
-	mouse.x = x;
-	mouse.y = glutGet(GLUT_WINDOW_HEIGHT) - y;
-
-    	//printf("Mouse move: %f, %f\n", mouse.x, mouse.y);
-	//printf("Window height: %d\n", glutGet(GLUT_WINDOW_HEIGHT));
+	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y );
 }
 
 void mouseCallback(int button, int state, int x, int y) {
-	int actualY = glutGet(GLUT_WINDOW_HEIGHT) - y;
-	mouse.x = x;
-	mouse.y = actualY;
+	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y );
 
-	mouseClicks.push(std::tuple(glm::vec2(x,actualY), button, state));
-    	printf("Mouse (OpenGL coords): %d, %d\n", x, actualY);
+	bool buttonDown = false;
+
+	if(state == GLUT_DOWN) buttonDown = true;
+	if(state == GLUT_UP) buttonDown = false;
+
+	inputManager.setMouseButton(button, buttonDown);
 }
 
 
@@ -931,10 +803,10 @@ int main(int argc, char** argv) {
 	glutTimerFunc(0, timer, 0);                         
 	
 	init();
-	//glutSpecialFunc(onSpecialKeyPress);
-	//glutSpecialUpFunc(onSpecialUp);
-	//glutKeyboardFunc(onKeyDown);
-	//glutKeyboardUpFunc(onKeyUp);
+	glutSpecialFunc(onSpecialKeyPress);
+	glutSpecialUpFunc(onSpecialUp);
+	glutKeyboardFunc(onKeyDown);
+	glutKeyboardUpFunc(onKeyUp);
 	glutMouseFunc(mouseCallback);
 	glutPassiveMotionFunc(mouseMoveCallback);
 	glutMotionFunc(mouseDragCallback);

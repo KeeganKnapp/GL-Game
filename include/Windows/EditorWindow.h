@@ -8,9 +8,11 @@ class EditorWindow : public Window {
 	public:
 		EditorWindow(const Rect& bounds, std::string name);
 
-		void update(float dt, glm::vec2 mouse) override;
+		void update(float dt, InputManager&) override;
 
-		void onClick(std::tuple<glm::vec2, int, int> mouseClick) override;
+		void onClick(InputManager&) override;
+
+		void UIClickHandler(UIElementID elID) override;
 
 		void render(glm::vec2 screenDim) override;
 };

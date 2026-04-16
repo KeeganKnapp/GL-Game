@@ -4,15 +4,15 @@
 #include "Engine/GameObject.h"
 
 
-PhysicsEngine::PhysicsEngine(Registry<GameObject, ObjectID>& gameObjectRegistry) : gameObjectRegistry(gameObjectRegistry) {}
+PhysicsEngine::PhysicsEngine(Scene& scene) : scene(scene) {}
 
 
 void PhysicsEngine::update(float dt) {
 	if(enabled) {
 		GameObject* gobj = nullptr;	
 
-		for (auto& [id1, objPtr] : gameObjectRegistry.getAll()) {
-			gobj = objPtr.get();
+		for (ObjectID id : scene.getAllGameObjects()) {
+			gobj = scene.getGameObject(id);
 			applyPhysics(gobj , dt);
 		}
 	}
@@ -47,8 +47,8 @@ void PhysicsEngine::applyPhysics(GameObject* obj, float dt) {
 
 
 	//check collision with all other objects in registry (gameObjects)
-	for (auto& [id2, objPtr2] : gameObjectRegistry.getAll()) {
-		GameObject* obj2 = objPtr2.get();
+	for (ObjectID id: scene.getAllGameObjects()) {
+		GameObject* obj2 = scene.getGameObject(id);
 
 		if(obj2 == obj) continue;
 

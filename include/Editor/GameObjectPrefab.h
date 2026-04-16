@@ -36,6 +36,8 @@ struct TransformPrefab {
 	GLfloat rotation = 0.0f;
 };
 
+struct ControlsPrefab {
+};
 
 struct GameObjectPrefab {
     std::string name = "GameObject";
@@ -51,6 +53,7 @@ struct GameObjectPrefab {
     std::optional<RendererPrefab> renderer;
     std::optional<CharacterRendererPrefab> characterRenderer;
     std::optional<CameraPrefab> camera;
+    std::optional<ControlsPrefab> controls;
 };
 
 

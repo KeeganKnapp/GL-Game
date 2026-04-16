@@ -19,6 +19,15 @@ class PhysicsComponent : public Component {
 	void setOwner(GameObject* obj) override;
 
 	void applyForce(glm::vec2 force); //callback to physics engine to update positioning, no use for now
+	
+
+	void setVelocity(std::string, int);
+
+	void setAcceleration(std::string, int);
+
+	void setMass(std::string value);
+
+	void toggleGravity();
 		
 	UIDefinition getUI() override;
 

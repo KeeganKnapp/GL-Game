@@ -1,11 +1,14 @@
 #include "ui.h"
 
 #include <cmath>
+#include <iostream>
 #include <memory>
 #include <utility>
 
 #include <GL/glut.h>
 #include <GL/freeglut.h>
+
+#include "Input/InputManager.h"
 
 UIFactory& UIFactory::instance() {
 	static UIFactory factory;
@@ -48,15 +51,21 @@ int UIElement::getHeightUnits() const {
 	return 1;
 }
 
-void UIElement::update(glm::vec2) {}
+void UIElement::update(InputManager& inputManager) {}
 
-void UIElement::onClick(std::tuple<glm::vec2, int, int>) {}
+std::optional<UIElementID> UIElement::onClick(InputManager& inputManager, UIElementID thisID) {
+	return {};
+}
 
-bool UIElement::checkHover(glm::vec2 mouse) const {
-	return mouse.x >= pixelBounds.pos.x &&
-	mouse.x <= pixelBounds.pos.x + pixelBounds.scale.x &&
-	mouse.y >= pixelBounds.pos.y &&
-	mouse.y <= pixelBounds.pos.y + pixelBounds.scale.y;
+bool UIElement::checkHover(InputManager& inputManager) const {
+	int px = inputManager.mouseX;
+	int py = inputManager.mouseY;
+
+
+	return px >= pixelBounds.pos.x &&
+	px <= pixelBounds.pos.x + pixelBounds.scale.x &&
+	py >= pixelBounds.pos.y &&
+	py <= pixelBounds.pos.y + pixelBounds.scale.y;
 }
 
 void UIElement::beginPixelRect(const Rect& r) {
@@ -147,9 +156,11 @@ void UIListLayout::layoutVertical(const Rect& contentBounds, std::vector<UIEleme
 UIPanel::UIPanel(std::string label, const Rect& bounds)
 : UIElement(std::move(label), bounds) {}
 
-UIContainer::UIContainer(std::string label, const Rect& bounds)
-	: UIElement("", bounds),
-	header(new UIPanel(std::move(label), {{0, 0}, {1, 1}})) {}
+UIContainer::UIContainer(std::string label, const Rect& bounds, UIElementID headerID)
+	: UIElement("", bounds), headerID(headerID)
+{	
+	header = UIFactory::instance().getUIElement(headerID);
+}
 
 int UIContainer::getHeightUnits() const {
 	int total = showHeader ? 1 : 0;
@@ -166,7 +177,7 @@ int UIContainer::getHeightUnits() const {
 	return total;
 }
 
-float UIContainer::getPreferredHeightPx(const UIListLayout&) const {
+float UIContainer::getPreferredHeightPx(const UIListLayout& layout) const {
 	float total = showHeader ? layout.rowHeightPx : 0.0f;
 
 	if (!elements.empty()) {
@@ -192,24 +203,32 @@ void UIContainer::setColor(const glm::vec3& col) {
 	color = col;
 }
 
-void UIContainer::update(glm::vec2 mouse) {
+void UIContainer::update(InputManager& inputManager) {
 	layoutChildren();
 	for (UIElementID id : elements) {
 		UIElement* el = UIFactory::getUIElement(id);
 		if (el) {
-			el->update(mouse);
+			el->update(inputManager);
 		}
 	}
 }
 
-void UIContainer::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
+std::optional<UIElementID> UIContainer::onClick(InputManager& inputManager, UIElementID thisID) {
 	layoutChildren();
-	for (UIElementID id : elements) {
-		UIElement* el = UIFactory::getUIElement(id);
-		if (el) {
-			el->onClick(mouseClick);
+
+	if(checkHover(inputManager)) {
+		std::optional<UIElementID> elID;
+		for (UIElementID id : elements) {
+			UIElement* el = UIFactory::getUIElement(id);
+			if (el) {
+				elID = el->onClick(inputManager, id);	
+
+				if(elID) return elID;
+			}
 		}
 	}
+
+	return {};
 }
 
 float UIContainer::getHeaderHeightPx() const {
@@ -250,12 +269,12 @@ void UIContainer::render() {
 	}
 }
 
-UIExpansionPanel::UIExpansionPanel(std::string label, const Rect& bounds)
-	: UIElement(std::move(label), bounds),
-	header(new UIPanel(this->label, {{0, 0}, {1, 1}})),
-	content(new UIContainer("", {{0, 0}, {1, 1}})) {
-	content->showHeader = false;
-	content->header->label = "";
+UIExpansionPanel::UIExpansionPanel(std::string label, const Rect& bounds, UIElementID headerID, UIElementID contentID)
+	: UIElement(std::move(label), bounds), headerID(headerID), contentID(contentID) {
+
+
+	header = UIFactory::instance().getUIElement(headerID);
+	content = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(contentID));
 	content->layout = layout;
 }
 
@@ -267,7 +286,8 @@ float UIExpansionPanel::getPreferredHeightPx(const UIListLayout&) const {
 	float total = layout.rowHeightPx;
 
 	if (isExpanded) {
-		total += content->getPreferredHeightPx(layout);
+		if(content)
+			total += content->getPreferredHeightPx(layout);
 	}
 
 	return total;
@@ -311,38 +331,39 @@ Rect UIExpansionPanel::getContentBounds() const {
 	};
 }
 
-bool UIExpansionPanel::checkHover(glm::vec2 mouse) const {
+bool UIExpansionPanel::checkHover(InputManager& inputManager) const {
+	int px = inputManager.mouseX;
+	int py = inputManager.mouseY;
+
 	Rect hb = getHeaderBounds();
-	return mouse.x >= hb.pos.x && mouse.x <= hb.pos.x + hb.scale.x &&
-	mouse.y >= hb.pos.y && mouse.y <= hb.pos.y + hb.scale.y;
+	return px >= hb.pos.x && px <= hb.pos.x + hb.scale.x &&
+	py >= hb.pos.y && py <= hb.pos.y + hb.scale.y;
 }
 
-void UIExpansionPanel::update(glm::vec2 mouse) {
-	isHovered = checkHover(mouse);
+void UIExpansionPanel::update(InputManager& inputManager) {
+	isHovered = checkHover(inputManager);
 	header->setColor(isHovered ? hoverColor : color);
 
 	if (isExpanded) {
 		content->setPixelBoundsDirect(getContentBounds());
 		content->layoutChildren();
-		content->update(mouse);
+		content->update(inputManager);
 	}
 }
 
-void UIExpansionPanel::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
-	glm::vec2 pos = std::get<0>(mouseClick);
-	int button = std::get<1>(mouseClick);
-	int state = std::get<2>(mouseClick);
+std::optional<UIElementID> UIExpansionPanel::onClick(InputManager& inputManager, UIElementID thisID) {
 
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
+	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON) && checkHover(inputManager) ) {
 		isExpanded = !isExpanded;
-		return;
 	}
 
 	if (isExpanded) {
 		content->setPixelBoundsDirect(getContentBounds());
 		content->layoutChildren();
-		content->onClick(mouseClick);
+		return content->onClick(inputManager, contentID);
 	}
+
+	return {};
 }
 
 void UIExpansionPanel::render() {
@@ -371,14 +392,28 @@ UIButton::UIButton(std::string label, const Rect& bounds, std::function<void()> 
 	: UIElement(std::move(label), bounds),
 	onClickCallback(std::move(cb)) {}
 
-void UIButton::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
-	glm::vec2 pos = std::get<0>(mouseClick);
-	int button = std::get<1>(mouseClick);
-	int state = std::get<2>(mouseClick);
+std::optional<UIElementID> UIButton::onClick(InputManager& inputManager, UIElementID thisID) {
 
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
+	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON) && checkHover(inputManager)) {
+		std::cout << "Button Clicked" << std::endl;
 		onClickCallback();
+		return thisID;
 	}
+
+	return {};
+}
+
+
+
+UIValueButton::UIValueButton(std::string label, const Rect& bounds) : UIElement(std::move(label), bounds) {}
+
+std::optional<UIElementID> UIValueButton::onClick(InputManager& inputManager, UIElementID thisID) {
+
+	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON) && checkHover(inputManager)) {
+		return thisID;
+	}
+
+	return {};
 }
 
 UIReadOnlyField::UIReadOnlyField(
@@ -396,6 +431,113 @@ void UIReadOnlyField::render() {
 	drawLabelLeft(label + ": " + valueStr, bounds.scale.x);
 }
 
+
+UIReadWriteField::UIReadWriteField(std::string label, const Rect& bounds) : 
+	UIElement(std::move(label), bounds) {
+}
+
+
+void UIReadWriteField::render() {
+	beginPixelRect(pixelBounds);
+	drawBox(color);
+
+	if(!selected) {
+		std::string valueStr = valueProvider();
+		UIElement::drawLabelLeft(label + ": " + valueStr, bounds.scale.x);
+	}
+	if(selected)
+		drawLabelLeft(label + ": " + text, bounds.scale.x, caretIndex);
+}
+
+std::optional<UIElementID> UIReadWriteField::onClick(InputManager& inputManager, UIElementID thisID)  {
+	if(inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON)) {
+		if(checkHover(inputManager)) {
+			selected = true;
+			inputManager.setTextEdit(this);
+			text = valueProvider();
+			caretIndex = text.length();
+			return thisID;
+		}
+	}
+	return {};
+}
+
+
+void UIReadWriteField::update(InputManager& inputManager) {
+	selected = (inputManager.getTextEdit() == this);
+
+	if(selected)
+		color = selectedColor;
+	else if(checkHover(inputManager))
+		color = hoverColor;
+	else
+		color = nonHoverColor;
+}
+
+void UIReadWriteField::insertChar(char c) {
+	std::cout << "Inserting char: " << c << std::endl;
+	text.insert(text.begin() + caretIndex, c);
+	std::cout << "New text: " << text << std::endl;
+	caretIndex++;
+}
+
+void UIReadWriteField::backspace() {
+	if(caretIndex == 0) return;
+	text.erase(text.begin() + caretIndex - 1);
+	caretIndex--;
+}
+
+void UIReadWriteField::escape() {
+	selected = false;
+	text.clear();
+}
+
+void UIReadWriteField::enter() {
+	selected = false;
+	valueSetter(text);
+	text.clear();
+}
+
+void UIReadWriteField::moveCaretLeft() {
+	if(caretIndex > 0) caretIndex--;
+}
+
+void UIReadWriteField::moveCaretRight() {
+	if(caretIndex < text.size()) caretIndex++;
+}
+
+void UIReadWriteField::drawLabelLeft(const std::string& text, float scaleX, int caretIndex) {
+	glPushMatrix();
+
+	glTranslatef(-0.9f, -0.05f, 0.0f);
+	float xs = scaleX == 1.0f ? scaleX : 5.0f;
+	glScalef(0.001f * xs / 1.5f, 0.006f, 1.0f);
+
+	float caretX = 0.0f;
+	float totalWidth = 0.0f;
+	size_t i = 0;
+
+	for(char c : text) {
+		if(i < caretIndex) {
+			totalWidth += glutStrokeWidth(GLUT_STROKE_ROMAN, c);
+			caretX += glutStrokeWidth(GLUT_STROKE_ROMAN, c);
+		}
+
+
+		glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
+		i++;
+	}
+
+	if(selected) {
+		glBegin(GL_LINES);
+		glVertex2f(caretX - totalWidth, -100.0f);
+		glVertex2f(caretX - totalWidth, 100.0f);
+		glEnd();
+	}
+
+	glPopMatrix();
+}
+
 UIButtonToggle::UIButtonToggle(
 	std::string label,
 	const Rect& bounds,
@@ -409,19 +551,19 @@ void UIButtonToggle::setColor(const glm::vec3& col) {
 	color = toggled ? onColor : offColor;
 }
 
-void UIButtonToggle::update(glm::vec2) {
+void UIButtonToggle::update(InputManager& inputManager) {
 	color = toggled ? onColor : offColor;
 }
 
-void UIButtonToggle::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
-	glm::vec2 pos = std::get<0>(mouseClick);
-	int button = std::get<1>(mouseClick);
-	int state = std::get<2>(mouseClick);
+std::optional<UIElementID> UIButtonToggle::onClick(InputManager& inputManager, UIElementID thisID) {
 
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
+	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON) && checkHover(inputManager)) {
+		onToggleCallback(!toggled);
 		toggled = !toggled;
-		onToggleCallback(toggled);
+		return thisID;
 	}
+	
+	return {};
 }
 
 UIPrefab::UIPrefab(
@@ -433,7 +575,7 @@ UIPrefab::UIPrefab(
 	prefabID(prefabID),
 	onClickCallback(std::move(cb)) {}
 
-void UIPrefab::update(glm::vec2) {
+void UIPrefab::update(InputManager& inputManager) {
 	color = selected ? onColor : offColor;
 }
 
@@ -443,128 +585,180 @@ void UIPrefab::setColor(const glm::vec3& col) {
 	onColor = col - glm::vec3(0.2f, 0.2f, 0.2f);
 }
 
-void UIPrefab::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
-	glm::vec2 pos = std::get<0>(mouseClick);
-	int button = std::get<1>(mouseClick);
-	int state = std::get<2>(mouseClick);
+std::optional<UIElementID> UIPrefab::onClick(InputManager& inputManager, UIElementID thisID) {
 
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && checkHover(pos)) {
+	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON) && checkHover(inputManager)) {
 		selected = !selected;
 		onClickCallback(prefabID);
+		return thisID;
 	}
+	
+	return {};
 }
 
 UIElement* UIFactory::getUIElement(UIElementID id) {
 	return instance().uiElements.tryGet(id);
 }
 
-UIElementID UIFactory::createUIElement(UIElementType type) {
+UIElementID UIFactory::createUIElement(UIElementType type, std::string name) {
 	switch (type) {
-		case UIElementType::Container:
-			return instance().uiElements.add(
-				std::make_unique<UIContainer>("Container", Rect{{0,0},{1,1}})
+		case UIElementType::Container: {
+			UIElementID containerHeaderID = instance().uiElements.add(
+				std::make_unique<UIElement>(name, Rect{{0,0},{1,1}})
 			);
-		case UIElementType::Button:
+
 			return instance().uiElements.add(
-				std::make_unique<UIButton>("Button", Rect{{0,0},{1,1}}, [] {})
+				std::make_unique<UIContainer>(name, Rect{{0,0},{1,1}}, containerHeaderID)
 			);
-		case UIElementType::ToggleButton:
+
+			break;
+		}
+		case UIElementType::Button: {
 			return instance().uiElements.add(
-				std::make_unique<UIButtonToggle>("Toggle", Rect{{0,0},{1,1}}, [](bool) {})
+				std::make_unique<UIButton>(name, Rect{{0,0},{1,1}}, [] {})
 			);
-		case UIElementType::ExpansionPanel:
+
+			break;
+		}
+		case UIElementType::ToggleButton: {
 			return instance().uiElements.add(
-				std::make_unique<UIExpansionPanel>("Panel", Rect{{0,0},{1,1}})
+				std::make_unique<UIButtonToggle>(name, Rect{{0,0},{1,1}}, [](bool) {})
 			);
-		case UIElementType::ReadOnlyField:
+
+			break;
+		}
+		case UIElementType::ExpansionPanel: {
+
+			UIElementID headerID = instance().uiElements.add(
+				std::make_unique<UIElement>(name, Rect{{0,0},{1,1}})
+			);
+
+
+			UIElementID contentHeaderID = instance().uiElements.add(
+				std::make_unique<UIElement>(name, Rect{{0,0},{1,1}})
+			);
+
+			UIElementID contentID = instance().uiElements.add(
+				std::make_unique<UIContainer>(name, Rect{{0,0},{1,1}}, contentHeaderID)
+			);
+
+			UIContainer* content = dynamic_cast<UIContainer*>(instance().getUIElement(contentID));
+
+			content->showHeader = false;
+			content->header->label = "";
+
 			return instance().uiElements.add(
-				std::make_unique<UIReadOnlyField>("Field", Rect{{0,0},{1,1}}, [] { return std::string{}; })
+				std::make_unique<UIExpansionPanel>(name, Rect{{0,0},{1,1}}, headerID, contentID)
 			);
-		default:
+
+			break;
+		}
+		case UIElementType::ReadOnlyField: {
 			return instance().uiElements.add(
-				std::make_unique<UIElement>("Element", Rect{{0,0},{1,1}})
+				std::make_unique<UIReadOnlyField>(name, Rect{{0,0},{1,1}}, [] { return std::string{}; })
 			);
+
+			break;
+		}
+		case UIElementType::ValueButton: {
+			return instance().uiElements.add(
+				std::make_unique<UIValueButton>(name, Rect{{0,0},{1,1}})
+			);
+			break;
+		}
+		case UIElementType::ReadWriteField: {
+			return instance().uiElements.add(
+				std::make_unique<UIReadWriteField>(name, Rect{{0,0},{1,1}})
+			);
+			break;
+		}
+		default: {
+			return instance().uiElements.add(
+				std::make_unique<UIElement>(name, Rect{{0,0},{1,1}})
+			);
+		}
 	}
 }
 
 UIElementID UIFactory::createUIFromDefinition(const UIDefinition& def) {
 	glm::vec3 col = getColorForElementType(def.type);
 
-	UIElementID elID;
+	UIElementID elID = instance().createUIElement(def.type, def.label);
+	UIElement* el = instance().getUIElement(elID);
 	switch (def.type) {
 		case UIElementType::Container: {
-			elID = instance().uiElements.add(std::make_unique<UIContainer>(
-				def.label,
-				Rect{{0,0}, {1,1}}
-			));
+			UIContainer* container = dynamic_cast<UIContainer*>(el);
+			container->setColor(col);
 
-			UIContainer* el = dynamic_cast<UIContainer*>(getUIElement(elID));
-			for (const UIDefinition& childDef : def.children) {
-				el->addElement(createUIFromDefinition(childDef));
-			}
-
-			el->setColor(col);
+			if(def.children) {
+				for (const UIDefinition& childDef : *def.children) {
+					container->addElement(createUIFromDefinition(childDef));
+				}
+			}	
 			break;
 		}
 
 		case UIElementType::Button: {
-			elID = instance().uiElements.add(std::make_unique<UIButton>(
-				def.label,
-				Rect{{0,0}, {1,1}},
-				def.onClickCallback
-			));
+			UIButton* button = dynamic_cast<UIButton*>(el);
+			button->setColor(col);
+			
+			if(def.onClickCallback)
+				button->onClickCallback = *def.onClickCallback;
 
-			UIButton* el = dynamic_cast<UIButton*>(getUIElement(elID));
-			el->setColor(col);
 			break;
 		}
 
 		case UIElementType::ToggleButton: {
-			elID = instance().uiElements.add(std::make_unique<UIButtonToggle>(
-				def.label,
-				Rect{{0,0}, {1,1}},
-				def.onToggleCallback
-			));
+			UIButtonToggle* toggle = dynamic_cast<UIButtonToggle*>(el);
 
-			UIButtonToggle* el = dynamic_cast<UIButtonToggle*>(getUIElement(elID));
-			el->setColor(col);
+			if(def.onToggleCallback)
+				toggle->onToggleCallback = *def.onToggleCallback;
+
+			toggle->setColor(col);
 			break;
 		}
 
 		case UIElementType::ExpansionPanel: {
-			elID = instance().uiElements.add(std::make_unique<UIExpansionPanel>(
-				def.label,
-				Rect{{0,0}, {1,1}}
-			));
 
-			UIExpansionPanel* el = dynamic_cast<UIExpansionPanel*>(getUIElement(elID));
-			for (const UIDefinition& childDef : def.children) {
-				el->addElement(createUIFromDefinition(childDef));
+			UIExpansionPanel* expansionPanel = dynamic_cast<UIExpansionPanel*>(el);
+
+			if(def.children) {
+				for (const UIDefinition& childDef : *def.children) {
+					expansionPanel->addElement(createUIFromDefinition(childDef));
+				}
 			}
-
-			el->setColor(col);
+			expansionPanel->setColor(col);
 			break;
 		}
 
 		case UIElementType::ReadOnlyField: {
-			elID = instance().uiElements.add(std::make_unique<UIReadOnlyField>(
-				def.label,
-				Rect{{0,0}, {1,1}},
-				def.readOnlyValueCallback
-			));
+			UIReadOnlyField* readOnly = dynamic_cast<UIReadOnlyField*>(el);
 
-			UIReadOnlyField* el = dynamic_cast<UIReadOnlyField*>(getUIElement(elID));
-			el->setColor(col);
+			if(def.readOnlyValueCallback)
+				readOnly->valueProvider = *def.readOnlyValueCallback;
+
+			readOnly->setColor(col);
 			break;
 		}
 
-		default: {
-			elID = instance().uiElements.add(std::make_unique<UIElement>(
-				def.label,
-				Rect{{0,0}, {1,1}}
-			));
+		case UIElementType::ValueButton: {
+			UIValueButton* valueButton = dynamic_cast<UIValueButton*>(el);
 
-			UIElement* el = getUIElement(elID);
+			if(def.value)
+				valueButton->value = *def.value;
+			break;
+
+		}
+		case UIElementType::ReadWriteField: {
+			UIReadWriteField* readWriteField = dynamic_cast<UIReadWriteField*>(el);
+
+			if(def.writeValueCallback)
+				readWriteField->valueSetter = *def.writeValueCallback;
+			if(def.readOnlyValueCallback)
+				readWriteField->valueProvider = *def.readOnlyValueCallback;
+
+		}
+		default: {
 			el->setColor(col);
 			break;
 		}
@@ -575,14 +769,19 @@ UIElementID UIFactory::createUIFromDefinition(const UIDefinition& def) {
 
 UIElementID UIFactory::createUIForGameObject(
 	unsigned int id,
-	Registry<GameObject, ObjectID>& gobjReg,
-	Registry<Component, ComponentID>& compReg
+	Scene& scene
 ) {
-	GameObject& gobj = gobjReg.get(id);
+	GameObject* gobj = scene.getGameObject(id);
 
-	UIContainer* container = new UIContainer(gobj.name, {{0,0},{1,1}});
-	for (ComponentID compID : gobj.getAllComponents()) {
-		auto* compPtr = compReg.tryGet(compID);
+	UIElementID containerID = instance().createUIFromDefinition({
+		UIElementType::Container,
+		gobj->name
+	});
+
+	UIContainer* container = dynamic_cast<UIContainer*>(instance().getUIElement(containerID));
+
+	for (ComponentID compID : gobj->getAllComponents()) {
+		auto* compPtr = scene.getComponent(compID);
 		if (!compPtr) {
 			continue;
 		}
@@ -590,6 +789,9 @@ UIElementID UIFactory::createUIForGameObject(
 		UIElementID uiID = createUIFromDefinition(compPtr->getUI());
 		container->addElement(uiID);
 	}
+
+	
+
 
 	UIElementID elID = instance().uiElements.add(std::unique_ptr<UIElement>(container));
 	return elID;
@@ -607,6 +809,11 @@ UIElementID UIFactory::createUIForPrefab(
 
 	UIElementID elID = instance().uiElements.add(std::unique_ptr<UIElement>(panel));
 	return elID;
+}
+
+
+void UIFactory::removeUIElement(UIElementID id) {
+	instance().uiElements.remove(id);
 }
 
 glm::vec3 UIFactory::getColorForElementType(UIElementType type) {

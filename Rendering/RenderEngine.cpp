@@ -1,63 +1,141 @@
 #include "Rendering/RenderEngine.h"
+#include "Engine/GameObject.h"
+#include "Engine/Scene.h"
+#include <algorithm>
 
 
-	RenderEngine::RenderEngine(Registry<Component, ComponentID>& reg) : componentRegistry(reg) {}
+RenderEngine::RenderEngine(Scene& scene) : scene(scene) {
 
-	void RenderEngine::start() {
-		for(auto& [id, objPtr] : componentRegistry.getAll() ) {
-			Component* comp = objPtr.get();
+}
 
-			if (auto* cam = dynamic_cast<CameraComponent*>(comp)) {
+void RenderEngine::start() {
+		for(ComponentID id : scene.getAllTComponents<CameraComponent>() ) {
+			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.getComponent(id));
+
+			if (cam && !cam->editorCamera) {
 				camera = cam;
 				break;
 			}
 		}
-	}
+}
 
-	void RenderEngine::update(float dt) {
-		render(dt);
+void RenderEngine::update(float dt) {
+	render(dt);
 
-		if(!camera) { //do this in update until we have a global start func
-			for(auto& [id, objPtr] : componentRegistry.getAll() ) {
-				Component* comp = objPtr.get();
+	if(!camera) { //find first camera
+		for(ComponentID id : scene.getAllTComponents<CameraComponent>() ) {
+			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.getComponent(id));
 
-				if (auto* cam = dynamic_cast<CameraComponent*>(comp)) {
-					camera = cam;
-					break;
-				}
+			if (cam && !cam->editorCamera) {
+				camera = cam;
+				break;
 			}
-
 		}
+
 	}
+}
 
 
-	void RenderEngine::render(float aspect) {
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		glOrtho(-aspect * 1000, aspect * 1000, 1000, -1000, -1, 1);
+void RenderEngine::render(float aspect) {
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	glOrtho(-aspect * 1000, aspect * 1000, 1000, -1000, -1, 1);
 
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
 
+
+	if(paused) {
+		if(!pausedCamera) return;
+		glTranslatef(-pausedCamera->pos.x, -pausedCamera->pos.y, 0.0f);
+	}
+	else {
 		if(!camera) return;
-
 		glTranslatef(-camera->pos.x, -camera->pos.y, 0.0f);
+	}
+	
+	std::vector<ComponentID> rendererComponents = scene.getAllTComponents<RendererComponent>();
+	std::vector<ComponentID> characterRendererComponents = scene.getAllTComponents<CharacterRendererComponent>();
+	
 
-		for(auto& [id, objPtr] : componentRegistry.getAll() ) {
-			Component* comp = objPtr.get();
-			
-			if(typeid(*comp) == typeid(RendererComponent)) {
-				auto* renderer = dynamic_cast<RendererComponent*>(comp);
+	//render axes
+	GameObject* selectedObject = scene.getGameObject(selectedObjectID);
+
+	if(selectedObject && paused) {
+		glPushMatrix();
+		glTranslatef(selectedObject->transform->pos.x, selectedObject->transform->pos.y, 0.0f);
+		drawAxes();
+		glPopMatrix();
+	}
+
+
+	if(rendererComponents.size() > 0) {
+		for(ComponentID id : rendererComponents ) {
+			Component* comp = scene.getComponent(id);
+			auto* renderer = dynamic_cast<RendererComponent*>(comp);
+
+			if(renderer)
 				renderer->render();
-			}
-			else if(typeid(*comp) == typeid(CharacterRendererComponent)) {
-				auto* charRenderer = dynamic_cast<CharacterRendererComponent*>(comp);
+		}
+	}
+
+	if(characterRendererComponents.size() > 0) {
+		for(ComponentID id : characterRendererComponents ) {
+			Component* comp = scene.getComponent(id);
+			auto* charRenderer = dynamic_cast<CharacterRendererComponent*>(comp);
+
+			if(charRenderer)
 				charRenderer->render();
-			}
 		}
 
-	};
+	}
+
+};
 
 
 
 
+void RenderEngine::drawAxes() {
+	glDisable(GL_TEXTURE_2D);
+	//y
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glBegin(GL_LINES);
+		glVertex2f(0.0, 0.0f-400);
+		glVertex2f(0.0f, 0.0f);
+	glEnd();
+
+	//y arrow
+	glBegin(GL_TRIANGLES);
+		glVertex2f(0.0f-10, 0.0f-400);
+		glVertex2f(0.0f, 0.0f-415);
+		glVertex2f(0.0f+10, 0.0f-400);
+	glEnd();
+
+	glColor3f(1.0f, 0.0f, 0.0f);
+	glBegin(GL_LINES);
+		glVertex2f(0.0f, 0.0f);
+		glVertex2f(0.0f+400, 0.0f);
+	glEnd();
+
+	//y arrow
+	glBegin(GL_TRIANGLES);
+		glVertex2f(0.0f+400, 0.0f-10);
+		glVertex2f(0.0f+415, 0.0f);
+		glVertex2f(0.0f+400, 0.0f+10);
+	glEnd();
+	//x 
+	glBegin(GL_LINES);
+		glVertex2f(0.0f, 0.0f);
+		glVertex2f(0.0f + 100, 0.0f);
+	glEnd();
+
+	//x arrow
+	glBegin(GL_TRIANGLES);
+		glVertex2f(0.0f + 100, 0.0f-5);
+		glVertex2f(0.0f + 105, 0.0f);
+		glVertex2f(0.0f + 100, 0.0f+5);
+	glEnd();
+	
+	glColor3f(0.0f, 0.0f, 0.0f);
+	glEnable(GL_TEXTURE_2D);
+}

@@ -3,7 +3,7 @@
 #include "registry.h"
 
 class GameObject;
-
+class Scene;
 
 struct Collision {
 	bool hit = false;
@@ -14,10 +14,10 @@ struct Collision {
 
 class PhysicsEngine {
 	public:
-		Registry<GameObject, ObjectID>& gameObjectRegistry;
+		Scene& scene;
 		bool enabled = false;
 
-	PhysicsEngine(Registry<GameObject, ObjectID>& gameObjectRegistry);
+	PhysicsEngine(Scene& scene);
 
 	void update(float dt);
 

@@ -1,33 +1,56 @@
 #include "Windows/Window.h"
 #include <string>
+#include "Input/InputManager.h"
 
 
-Window::Window(const Rect& bounds, std::string name) : bounds(bounds), container(name, {{0.0f,0.0f},{1.0f,1.0f}})
-{}
+Window::Window(const Rect& bounds, std::string name) : bounds(bounds)
+{
+	containerID = UIFactory::instance().createUIFromDefinition(
+	{
+		UIElementType::Container,
+		name,
+	});
 
-
-void Window::update(float dt, glm::vec2 mouse) {
-	this->mouse = mouse;
+	container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
 }
 
- void Window::onClick(std::tuple<glm::vec2, int, int> mouseClick) {
 
+void Window::update(float dt, InputManager& inputManager) {}
+
+
+void Window::UIClickHandler(UIElementID elID) {}
+
+void Window::subscribeToClickUI(clickUIHandler handler) {
+	clickUIHandlers.push_back(std::move(handler));
+}
+
+
+ void Window::onClick(InputManager& inputManager) {
+
+}
+
+
+bool Window::checkHover(InputManager& inputManager) const {
+	int px = inputManager.mouseX;
+	int py = inputManager.mouseY;
+
+	return px >= pixelBounds.pos.x &&
+	px <= pixelBounds.pos.x + pixelBounds.scale.x &&
+	py >= pixelBounds.pos.y &&
+	py <= pixelBounds.pos.y + pixelBounds.scale.y;
 }
 
  void Window::addUIElement(UIElementID id) {
-	container.addElement(id);
+	container->addElement(id);
 }
 
 void Window::clearUIElements() {
-	container.elements.clear();
+	for(UIElementID id : container->elements) {
+		UIFactory::removeUIElement(id);
+	}
+	container->elements.clear();
 }
 
- bool Window::checkHover(glm::vec2 mouse) const {
-	return mouse.x >= pixelBounds.pos.x &&
-	mouse.x <= pixelBounds.pos.x + pixelBounds.scale.x &&
-	mouse.y >= pixelBounds.pos.y &&
-	mouse.y <= pixelBounds.pos.y + pixelBounds.scale.y;
-}
 
 void Window::render(glm::vec2 screenDim) {
 	pixelBounds = getPixelBounds(screenDim.x, screenDim.y);
@@ -71,3 +94,17 @@ Rect Window::getPixelBounds(int screenWidth, int screenHeight) const {
 		scale
 	};
 }
+
+
+void Window::notifyClickUI(UIElementID elID) {
+	for(auto& handler : clickUIHandlers) {
+		if(handler) {
+			handler(elID);
+		}
+
+	}
+
+}
+
+
+

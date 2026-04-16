@@ -8,15 +8,15 @@
 
 #include <string>
 
+class InputManager;
 
-
-
+using clickUIHandler = std::function<void(UIElementID)>;
 
 class Window {
 public:
+	UIElementID containerID;
 	Rect bounds;
 	Rect pixelBounds;
-	glm::vec2 mouse;
 	float aspect;
 
 	virtual ~Window() = default;
@@ -24,22 +24,29 @@ public:
 	Window(const Rect& bounds, std::string name);
 
 
-
 	virtual void start() {}
 
-	virtual void update(float dt, glm::vec2 mouse);
+	virtual void update(float dt, InputManager&);
+	
 
-	virtual void onClick(std::tuple<glm::vec2, int, int> mouseClick);
+	virtual void UIClickHandler(UIElementID elID);
+
+	void subscribeToClickUI(clickUIHandler);
+
+	virtual void onClick(InputManager&);
 
 	virtual void addUIElement(UIElementID id);
 
 	void clearUIElements();
 
-	virtual bool checkHover(glm::vec2 mouse) const;
+	bool checkHover(InputManager&) const;
 
 	virtual void render(glm::vec2 screenDim);
 
 	Rect getPixelBounds(int screenWidth, int screenHeight) const;
 protected:
-	UIContainer container;
+	UIContainer* container;
+	std::vector<clickUIHandler> clickUIHandlers;
+
+	void notifyClickUI(UIElementID elID);
 };

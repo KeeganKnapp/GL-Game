@@ -27,17 +27,91 @@ std::string TransformComponent:: getRotation() {
 }
 
 
+void TransformComponent::setPos(std::string value, int index) {
+	try {
+		pos[index] = std::stof(value);
+	} catch (const std::invalid_argument& e) {
+		std::cout << "Not a number\n";
+	} catch (const std::out_of_range& e) {
+		std::cout << "Too large/small\n";
+	}
+}
+
+void TransformComponent::setScale(std::string value, int index) {
+	try {
+		scale[index] = std::stof(value);
+	} catch (const std::invalid_argument& e) {
+		std::cout << "Not a number\n";
+	} catch (const std::out_of_range& e) {
+		std::cout << "Too large/small\n";
+	}
+}
+
+
+
+
 UIDefinition TransformComponent:: getUI() {
-	return {
-		UIElementType::ExpansionPanel,
-		"Transform",
-		{
-			{UIElementType::ExpansionPanel, "Pos", {
+	return UIDefinition{
+		.type = UIElementType::ExpansionPanel,
+		.label = "Transform",
+		.children = std::vector<UIDefinition>{
+			{
+				.type = UIElementType::ExpansionPanel, 
+				.label = "Pos",
+				.children = std::vector<UIDefinition>
+					{
 
-				{UIElementType::ReadOnlyField, "X: ", {}, nullptr, nullptr, std::bind(&TransformComponent::getPos, this, 0)},
-				{UIElementType::ReadOnlyField, "Y: ", {}, nullptr, nullptr, std::bind(&TransformComponent::getPos, this, 1)}
+						{
+							.type = UIElementType::ReadWriteField,
+							.label = "X: ",
+							.readOnlyValueCallback = [this]() {
+								return std::to_string(this->pos.x);
+							},
+							.writeValueCallback = [this](std::string value) {
+								setPos(value, 0);	
+							}
 
-			}
+						},
+						{
+							.type = UIElementType::ReadWriteField,
+							.label = "Y: ",
+							.readOnlyValueCallback = [this]() {
+								return std::to_string(this->pos.y);
+							},
+							.writeValueCallback = [this](std::string value) {
+								setPos(value, 1);	
+							}
+						}
+					},			
+			},
+			{
+				.type = UIElementType::ExpansionPanel, 
+				.label = "Scale",
+				.children = std::vector<UIDefinition>
+					{
+
+						{
+							.type = UIElementType::ReadWriteField,
+							.label = "X: ",
+							.readOnlyValueCallback = [this]() {
+								return std::to_string(this->scale.x);
+							},
+							.writeValueCallback = [this](std::string value) {
+								setScale(value, 0);	
+							}
+
+						},
+						{
+							.type = UIElementType::ReadWriteField,
+							.label = "Y: ",
+							.readOnlyValueCallback = [this]() {
+								return std::to_string(this->scale.y);
+							},
+							.writeValueCallback = [this](std::string value) {
+								setScale(value, 1);	
+							}
+						}
+					}
 
 			}
 		}

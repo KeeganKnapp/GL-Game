@@ -11,24 +11,35 @@
 
 class ResourcesWindow;
 class RenderEngine;
+class Scene;
+class InputManager;
 
 class GameWindow : public Window {
 	public:
+		std::optional<PrefabID> queuedPrefabForLoad;
 		RenderEngine* renderEngine;
+		Scene& scene;
 		GameObject* selectedObject = nullptr;
 		std::vector<UIElementID> widgets;
 
 		ObjectID testObject = 0;
 
-	GameWindow(const Rect& bounds, std::string name, RenderEngine* renderEngine );
+
+	void UIClickHandler(UIElementID elID) override;
+
+	GameWindow(const Rect& bounds, std::string name, RenderEngine* renderEngine, Scene& scene);
 
 	void addUIElement(UIElementID id) override;
 
-	void onClick(std::tuple<glm::vec2, int, int> mouseClick, ResourcesWindow* resourcesWindow, PrefabID id, Scene& scene);
+	UIElementID CreateUIForHierarchy(ObjectID id);
 
-	void update(float dt, glm::vec2 mouse) override;
+	void onClick(InputManager&, Registry<GameObjectPrefab, PrefabID>& prefabs);
 
-	glm::vec2 getLocalPos(glm::vec2 mouse);
+	void onClick(InputManager&) override;
+
+	void update(float dt, InputManager&) override;
+
+	glm::vec2 getLocalPos(InputManager&);
 
     	void render(glm::vec2 screenDim) override;
 

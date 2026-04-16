@@ -20,6 +20,7 @@ add_executable(App
 	Components/PhysicsComponent.cpp
 	Components/RendererComponent.cpp
 	Components/TransformComponent.cpp
+	Components/ControlsComponent.cpp
 
 	Rendering/RenderEngine.cpp
 
@@ -27,6 +28,9 @@ add_executable(App
 	Windows/GameWindow.cpp
 	Windows/ResourcesWindow.cpp
 	Windows/Window.cpp
+
+	Input/InputManager.cpp
+
 
 	Editor/GameObjectFactory.cpp
 

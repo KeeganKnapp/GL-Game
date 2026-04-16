@@ -7,15 +7,18 @@
 	{}
 
 
-	void ResourcesWindow::onClick(std::tuple<glm::vec2, int, int> mouseClick)  {
+	void ResourcesWindow::onClick(InputManager& inputManager)  {
+		if(!checkHover(inputManager)) return;
 
-		container.onClick(mouseClick);
+		auto elID = container->onClick(inputManager, containerID);
+		if(elID)	
+			notifyClickUI(*elID);	
 	}
 
 	void ResourcesWindow:: setSelectedPrefab(PrefabID id) {
 		selectedPrefabID = id;
 
-		for (UIElementID elID : container.elements) {
+		for (UIElementID elID : container->elements) {
 			UIPrefab* el = dynamic_cast<UIPrefab*>(UIFactory::getUIElement(elID));
 			if (!el) continue;
 
@@ -27,7 +30,7 @@
 	void ResourcesWindow:: clearSelectedPrefab() {
 		selectedPrefabID = -1;
 
-		for (UIElementID elID : container.elements) {
+		for (UIElementID elID : container->elements) {
 			UIPrefab* el = dynamic_cast<UIPrefab*>(UIFactory::getUIElement(elID));
 			if (!el) continue;
 
@@ -43,7 +46,7 @@
 			setSelectedPrefab(id);
 		});
 
-		container.addElement(elID);
+		container->addElement(elID);
 
 		return prefabID;
 	}

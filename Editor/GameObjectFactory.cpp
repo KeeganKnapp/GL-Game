@@ -1,4 +1,5 @@
 #include "Editor/GameObjectFactory.h"
+#include "Components/ControlsComponent.h"
 #include "Editor/GameObjectPrefab.h"
 #include "Engine/GameObject.h"
 #include "Components/TransformComponent.h"
@@ -14,7 +15,8 @@ GameObject* GameObjectFactory::create(
 	const GameObjectPrefab& prefab,
 	Scene& scene
 ) {
-	auto obj = new GameObject(scene);
+	ObjectID id = scene.createGameObject();
+	GameObject* obj = scene.getGameObject(id);
 
 	obj->name = prefab.name;
 	obj->repeatX = prefab.repeatX;
@@ -41,6 +43,11 @@ GameObject* GameObjectFactory::create(
 
 	if (prefab.camera.has_value()) {
 		applyCameraPrefab(*obj, *prefab.camera);
+	}
+
+	if(prefab.controls.has_value()) {
+		std::cout << "adding controls component" << std::endl;
+		applyControlsPrefab(*obj, *prefab.controls);
 	}
 
 	return obj;
@@ -91,4 +98,8 @@ void GameObjectFactory::applyCameraPrefab(GameObject& obj, const CameraPrefab& p
 	camera->pos = prefab.pos;
 	camera->scale = prefab.scale;
 	camera->rotation = prefab.rotation;
+}
+
+void GameObjectFactory::applyControlsPrefab(GameObject& obj, const ControlsPrefab& prefab) {
+	ComponentID id = obj.addNewComponent<ControlsComponent>();
 }

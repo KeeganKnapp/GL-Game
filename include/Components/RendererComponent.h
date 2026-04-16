@@ -22,4 +22,7 @@ class RendererComponent : public Component {
 	void setOwner(GameObject* obj) override;
 
 	void render();
+
+
+	void drawAxes();
 };

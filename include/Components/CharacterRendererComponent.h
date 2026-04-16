@@ -22,4 +22,6 @@ class CharacterRendererComponent : public Component {
 	UIDefinition getUI() override;
 
 	void render();
+
+	void drawAxes();
 };

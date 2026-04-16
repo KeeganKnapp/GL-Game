@@ -9,6 +9,7 @@ class CameraComponent : public Component {
 	public:
 
 		TransformComponent* ownerTransform;
+		bool editorCamera = false;
 		glm::vec2 pos{0.0f, 0.0f};
 		glm::vec2 scale{1.0f, 1.0f};
 		GLfloat rotation = 0.0f;
@@ -25,6 +26,9 @@ class CameraComponent : public Component {
 	std::string getScale();
 
 	std::string getRotation();
+
+	void setPos(std::string value, int index);
+	
 
 
 	UIDefinition getUI() override;

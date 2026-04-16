@@ -5,13 +5,17 @@
 #pragma once
 
 class GameObject;
+class Scene;
 
 class RenderEngine {
 	public:
-		Registry<Component, ComponentID>& componentRegistry;
+		bool paused = true;
+		ObjectID selectedObjectID;
+		Scene& scene;
 		CameraComponent* camera = nullptr;
+		CameraComponent* pausedCamera = nullptr;
 
-	RenderEngine(Registry<Component, ComponentID>& componentRegistry);
+	RenderEngine(Scene& scene);
 
 	void start();
 
@@ -19,7 +23,7 @@ class RenderEngine {
 
 	void render(float aspect);
 
-
+	void drawAxes();
 
 
 
