@@ -3,7 +3,6 @@
 #include "registry.h"
 
 #include <glm/ext/vector_float2.hpp>
-#include <tuple>
 #include <GL/glut.h>
 #include <GL/freeglut.h>
 #include <string>
@@ -19,7 +18,8 @@ class GameWindow : public Window {
 		std::optional<PrefabID> queuedPrefabForLoad;
 		RenderEngine* renderEngine;
 		Scene& scene;
-		GameObject* selectedObject = nullptr;
+		ObjectID selectedObjectID = 0;
+		ObjectID dragObjectID = 0;
 		std::vector<UIElementID> widgets;
 
 		ObjectID testObject = 0;
@@ -30,8 +30,6 @@ class GameWindow : public Window {
 	GameWindow(const Rect& bounds, std::string name, RenderEngine* renderEngine, Scene& scene);
 
 	void addUIElement(UIElementID id) override;
-
-	UIElementID CreateUIForHierarchy(ObjectID id);
 
 	void onClick(InputManager&, Registry<GameObjectPrefab, PrefabID>& prefabs);
 

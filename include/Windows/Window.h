@@ -14,7 +14,7 @@ using clickUIHandler = std::function<void(UIElementID)>;
 
 class Window {
 public:
-	UIElementID containerID;
+	UIElementID containerID = 0;
 	Rect bounds;
 	Rect pixelBounds;
 	float aspect;
@@ -37,6 +37,9 @@ public:
 
 	virtual void addUIElement(UIElementID id);
 
+
+	void setHorizontalLayout();
+
 	void clearUIElements();
 
 	bool checkHover(InputManager&) const;
@@ -45,8 +48,9 @@ public:
 
 	Rect getPixelBounds(int screenWidth, int screenHeight) const;
 protected:
-	UIContainer* container;
+	UIElementID container;
 	std::vector<clickUIHandler> clickUIHandlers;
+	std::vector<UIElementID> uiToClear;
 
 	void notifyClickUI(UIElementID elID);
 };

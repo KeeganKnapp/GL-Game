@@ -10,8 +10,6 @@ Window::Window(const Rect& bounds, std::string name) : bounds(bounds)
 		UIElementType::Container,
 		name,
 	});
-
-	container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
 }
 
 
@@ -29,6 +27,14 @@ void Window::subscribeToClickUI(clickUIHandler handler) {
 
 }
 
+void Window::setHorizontalLayout() {
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+	
+	if(!container) return;
+
+	container->setHorizontalLayout();
+}
+
 
 bool Window::checkHover(InputManager& inputManager) const {
 	int px = inputManager.mouseX;
@@ -41,19 +47,37 @@ bool Window::checkHover(InputManager& inputManager) const {
 }
 
  void Window::addUIElement(UIElementID id) {
+
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+
+
+	if(!container) return;
 	container->addElement(id);
 }
 
 void Window::clearUIElements() {
-	for(UIElementID id : container->elements) {
-		UIFactory::removeUIElement(id);
+
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+
+	if (!container) return;
+
+	auto elementsCopy = container->elements;
+	container->elements.clear(); // detach first
+
+	for (UIElementID id : elementsCopy) {
+		//UIFactory::queueForRemoval(id);
 	}
-	container->elements.clear();
+
 }
 
 
 void Window::render(glm::vec2 screenDim) {
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+
+	if(!container) return;
+
 	pixelBounds = getPixelBounds(screenDim.x, screenDim.y);
+	container->relayout(pixelBounds);
 
 	int px = (int)pixelBounds.pos.x;
 	int py = (int)pixelBounds.pos.y;

@@ -1,11 +1,6 @@
 #include "Components/PhysicsComponent.h"
-#include "Components/TransformComponent.h"
-#include "Engine/GameObject.h"
+#include <iostream>
 
-void PhysicsComponent::setOwner(GameObject* obj)  {
-	owner = obj;
-	ownerTransform = obj->transform;
-}
 
 
 void PhysicsComponent::setVelocity(std::string value, int index) {
@@ -124,4 +119,18 @@ UIDefinition PhysicsComponent::getUI() {
 			}
 		}
 	};
+}
+
+
+json PhysicsComponent::serialize() const {
+	return {
+		{"type" , getTypeName()},
+		{"use_gravity", this->useGravity},
+		{"mass", this->mass}
+	};
+		
+}
+
+std::string PhysicsComponent::getTypeName() const {
+	return "PhysicsComponent";
 }

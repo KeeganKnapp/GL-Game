@@ -1,19 +1,14 @@
 #include "Components/CameraComponent.h"
 #include "Engine/GameObject.h"
+#include <iostream>
 #include <vector>
 
 
 void CameraComponent::update(float dt)  {
-	if(ownerTransform) {
-		pos = ownerTransform->pos;	
-	}
+	if(!owner || editorCamera) return;
+	pos = owner->transform.pos;
 }
 
-
-void CameraComponent::setOwner(GameObject* obj)  {
-	owner = obj;
-	ownerTransform = obj->transform;
-}
 
 std::string CameraComponent::getPos(int axis) {
 	try {
@@ -88,3 +83,16 @@ UIDefinition CameraComponent::getUI()  {
 	};
 }
 
+
+json CameraComponent::serialize() const {
+	return {
+		{"type", getTypeName()},
+		{"pos", { pos.x , pos.x} },
+		{"scale", { scale.x, scale.y } },
+		{"rotation", rotation}
+	};
+}
+
+std::string CameraComponent::getTypeName() const {
+	return "CameraComponent";
+}

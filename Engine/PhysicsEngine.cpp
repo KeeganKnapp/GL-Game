@@ -9,11 +9,11 @@ PhysicsEngine::PhysicsEngine(Scene& scene) : scene(scene) {}
 
 void PhysicsEngine::update(float dt) {
 	if(enabled) {
-		GameObject* gobj = nullptr;	
+		for (ComponentID id : scene.getAllTComponents<PhysicsComponent>()) {
+			PhysicsComponent* physics = dynamic_cast<PhysicsComponent*>(scene.tryGetComponent(id));
 
-		for (ObjectID id : scene.getAllGameObjects()) {
-			gobj = scene.getGameObject(id);
-			applyPhysics(gobj , dt);
+			if(physics)
+				applyPhysics(physics , dt);
 		}
 	}
 
@@ -21,19 +21,13 @@ void PhysicsEngine::update(float dt) {
 
 
 
-void PhysicsEngine::applyPhysics(GameObject* obj, float dt) {
-	TransformComponent* transform = obj->transform;
-	PhysicsComponent* physics = obj->getComponent<PhysicsComponent>();
+void PhysicsEngine::applyPhysics(PhysicsComponent* physics, float dt) {
 
-	if(!transform || !physics) return;
-
+	TransformComponent& transform = physics->owner->transform;
 
 	physics->grounded = false; //reset grounded before collision checks
 
-	//gravity
-	if (physics->useGravity && !physics->grounded) {
-		physics->acceleration.y = 980.0f;
-	}
+	physics->acceleration.y = physics->useGravity ? 980.0f : 0.0f;
 
 	physics->velocity.x += physics->acceleration.x * dt;
 
@@ -41,19 +35,21 @@ void PhysicsEngine::applyPhysics(GameObject* obj, float dt) {
 		physics->velocity.y += physics->acceleration.y * dt;
 
 
-	glm::vec2 np = transform->pos + physics->velocity * dt;
+	glm::vec2 np = transform.pos + physics->velocity * dt;
 	//bool willCollide = false;
 
 
 
 	//check collision with all other objects in registry (gameObjects)
-	for (ObjectID id: scene.getAllGameObjects()) {
-		GameObject* obj2 = scene.getGameObject(id);
+	for (ObjectID id: scene.getAllTComponents<TransformComponent>()) {
+		TransformComponent* transform2 = dynamic_cast<TransformComponent*>(scene.tryGetComponent(id));
 
-		if(obj2 == obj) continue;
+		if(!transform2) continue;
+
+		if(&transform == transform2) continue;
 
 
-		Collision col = checkCollision(obj, np, obj2);
+		Collision col = checkCollision(&transform, np, transform2);
 
 		if(col.hit) {
 			np += col.normal * col.penetration;
@@ -70,18 +66,28 @@ void PhysicsEngine::applyPhysics(GameObject* obj, float dt) {
 				if (physics->velocity.y < 0.0f)
 					physics->velocity.y = 0.0f;
 			}
-			//wall
+			// wall
 			else if (col.normal.x != 0.0f) {
 				if ((col.normal.x < 0.0f && physics->velocity.x > 0.0f) ||
 					(col.normal.x > 0.0f && physics->velocity.x < 0.0f)) {
 					physics->velocity.x = 0.0f;
+				}
+
+				// if we're barely above the top while touching side, don't let gravity drag us through
+				float myBottom = np.y + transform.scale.y / 2.0f;
+				float otherTop = transform2->pos.y - transform2->scale.y / 2.0f;
+
+				if (std::abs(myBottom - otherTop) < 10.0f && physics->velocity.y >= 0.0f) {
+					np.y = otherTop - transform.scale.y / 2.0f;
+					physics->velocity.y = 0.0f;
+					physics->grounded = true;
 				}
 			}
 		}
 
 	}
 
-	transform->pos = np;	
+	transform.pos = np;	
 
 
 
@@ -92,9 +98,9 @@ void PhysicsEngine::applyPhysics(GameObject* obj, float dt) {
 
 
 
-Collision PhysicsEngine::checkCollision(GameObject* one, glm::vec2 newPos, GameObject* two) // AABB - AABB collision
+Collision PhysicsEngine::checkCollision(TransformComponent* one, glm::vec2 newPos, TransformComponent* two) // AABB - AABB collision
 {
-	if(!two->isSolid) {
+	if(!two->owner->isSolid) {
 		return Collision{.hit = false};
 	}
 	//for now we use the scale of the object as the collision box
@@ -107,17 +113,13 @@ Collision PhysicsEngine::checkCollision(GameObject* one, glm::vec2 newPos, GameO
 		.other = nullptr
 	};
 
-	TransformComponent* transform1 = one->getComponent<TransformComponent>();
-	TransformComponent* transform2 = two->getComponent<TransformComponent>();
-
-	if(!transform1 || !transform2) return col;
 
 
-	float dx = transform2->pos.x - transform1->pos.x;
-	float overlapx = (transform2->scale.x/2.0f + transform1->scale.x/2.0f) - std::abs(dx);
+	float dx = newPos.x - two->pos.x;
+	float overlapx = (one->scale.x/2.0f + two->scale.x/2.0f) - std::abs(dx);
 
-	float dy = transform2->pos.y - transform1->pos.y;
-	float overlapy = (transform2->scale.y/2.0f + transform1->scale.y/2.0f) - std::abs(dy);
+	float dy = newPos.y - two->pos.y;
+	float overlapy = (one->scale.y/2.0f + two->scale.y/2.0f) - std::abs(dy);
 
 	if(overlapx <= 0 || overlapy <= 0) {
 		col.hit = false;
@@ -131,21 +133,20 @@ Collision PhysicsEngine::checkCollision(GameObject* one, glm::vec2 newPos, GameO
 	float penetration = 0.0f;
 
 	if (overlapx < overlapy) {
-		// xaxis collision
 		if (dx > 0) {
-			normal = glm::vec2(-1.0f, 0.0f); // B is to right of A
+			normal = glm::vec2(1.0f, 0.0f);
 		}
 		else {
-			normal = glm::vec2(1.0f, 0.0f);  // B is left of A
+			normal = glm::vec2(-1.0f, 0.0f);
 		}
+
 		penetration = overlapx;
 	} else {
-		// yaxis collision
 		if (dy > 0)
-			normal = glm::vec2(0.0f, -1.0f); // B below a
+			normal = glm::vec2(0.0f, 1.0f);   // A is below B, push A downward
 		else
-			normal = glm::vec2(0.0f, 1.0f);
-
+			normal = glm::vec2(0.0f, -1.0f);  // A is above B, push A upward
+		//
 		penetration = overlapy;
 	}
 
@@ -155,6 +156,8 @@ Collision PhysicsEngine::checkCollision(GameObject* one, glm::vec2 newPos, GameO
 
 	return col;
 }
+
+
 
 
 

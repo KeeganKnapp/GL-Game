@@ -23,14 +23,12 @@ UIDefinition RendererComponent::getUI()  {
 	};
 }
 
-void RendererComponent::setOwner(GameObject* obj)  {
-	owner = obj;
-	ownerTransform = obj->transform;
-}
-
 void RendererComponent::render() {
+	TransformComponent& ownerTransform = owner->transform;
+
+
 	glPushMatrix();
-	glTranslatef(ownerTransform->pos.x, ownerTransform->pos.y, 0.0f);
+	glTranslatef(ownerTransform.pos.x, ownerTransform.pos.y, 0.0f);
 
 	glEnable(GL_TEXTURE_2D);
 
@@ -41,14 +39,14 @@ void RendererComponent::render() {
 	float tileW = 64.0f;
 	float tileH = 64.0f;
 
-	float u = ownerTransform->scale.x / tileW;
-	float v = ownerTransform->scale.y / tileH;
+	float u = ownerTransform.scale.x / tileW;
+	float v = ownerTransform.scale.y / tileH;
 
 	glBegin(GL_QUADS);
-	glTexCoord2f(0.0f, 0.0f); glVertex2f(-ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
-	glTexCoord2f(u,    0.0f); glVertex2f( ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
-	glTexCoord2f(u,    v);    glVertex2f( ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
-	glTexCoord2f(0.0f, v);    glVertex2f(-ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
+	glTexCoord2f(0.0f, 0.0f); glVertex2f(-ownerTransform.scale.x/2, -ownerTransform.scale.y/2);
+	glTexCoord2f(u,    0.0f); glVertex2f( ownerTransform.scale.x/2, -ownerTransform.scale.y/2);
+	glTexCoord2f(u,    v);    glVertex2f( ownerTransform.scale.x/2,  ownerTransform.scale.y/2);
+	glTexCoord2f(0.0f, v);    glVertex2f(-ownerTransform.scale.x/2,  ownerTransform.scale.y/2);
 	glEnd();
 
 	glPopMatrix();
@@ -57,8 +55,10 @@ void RendererComponent::render() {
 
 
 void RendererComponent::drawAxes() {
+	TransformComponent& ownerTransform = owner->transform;
+
 	glPushMatrix();
-	glTranslatef(ownerTransform->pos.x, ownerTransform->pos.y, 0.0f);
+	glTranslatef(ownerTransform.pos.x, ownerTransform.pos.y, 0.0f);
 
 	glEnable(GL_TEXTURE_2D);
 
@@ -69,14 +69,14 @@ void RendererComponent::drawAxes() {
 	float tileW = 64.0f;
 	float tileH = 64.0f;
 
-	float u = ownerTransform->scale.x / tileW;
-	float v = ownerTransform->scale.y / tileH;
+	float u = ownerTransform.scale.x / tileW;
+	float v = ownerTransform.scale.y / tileH;
 
 	glBegin(GL_QUADS);
-	glTexCoord2f(0.0f, 0.0f); glVertex2f(-ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
-	glTexCoord2f(u,    0.0f); glVertex2f( ownerTransform->scale.x/2, -ownerTransform->scale.y/2);
-	glTexCoord2f(u,    v);    glVertex2f( ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
-	glTexCoord2f(0.0f, v);    glVertex2f(-ownerTransform->scale.x/2,  ownerTransform->scale.y/2);
+	glTexCoord2f(0.0f, 0.0f); glVertex2f(-ownerTransform.scale.x/2, -ownerTransform.scale.y/2);
+	glTexCoord2f(u,    0.0f); glVertex2f( ownerTransform.scale.x/2, -ownerTransform.scale.y/2);
+	glTexCoord2f(u,    v);    glVertex2f( ownerTransform.scale.x/2,  ownerTransform.scale.y/2);
+	glTexCoord2f(0.0f, v);    glVertex2f(-ownerTransform.scale.x/2,  ownerTransform.scale.y/2);
 	glEnd();
 
 	glPopMatrix();
@@ -84,3 +84,14 @@ void RendererComponent::drawAxes() {
 }
 
 
+json RendererComponent::serialize() const {
+	return {
+		{"type" , getTypeName()},
+		{"texture_name" , this->textureName}
+	};
+		
+}
+
+std::string RendererComponent::getTypeName() const {
+	return "RendererComponent";
+}

@@ -8,11 +8,17 @@ EditorWindow::EditorWindow(const Rect& bounds, std::string name) :
 {}
 
 void EditorWindow::update(float dt, InputManager& inputManager)  {
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+
+	if(!checkHover(inputManager) || !container) return;
 	container->update(inputManager);
 } 
 
 void EditorWindow::onClick(InputManager& inputManager)  {
-	if(!checkHover(inputManager)) return;
+	//if(!checkHover(inputManager)) return;
+	
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+	if(!container) return;
 
 	auto elID = container->onClick(inputManager, containerID);
 	if(elID)
@@ -20,11 +26,17 @@ void EditorWindow::onClick(InputManager& inputManager)  {
 }
 
 void EditorWindow::UIClickHandler(UIElementID elID) {
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+	if(!container) return;
+
 	container->addElement(elID);
 }
 
 
 void EditorWindow::render(glm::vec2 screenDim)  {
+	UIContainer* container = dynamic_cast<UIContainer*>(UIFactory::instance().getUIElement(containerID));
+	if(!container) return;
+
 	Window::render(screenDim);
 
 	container->setPixelBoundsFromParent(pixelBounds);

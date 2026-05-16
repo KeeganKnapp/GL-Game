@@ -17,6 +17,10 @@ public:
 
 	void onClick(InputManager&) override;
 
+	void saveScene(Scene& scene);
+
+	void loadScene(std::string sceneName);
+
 	void setSelectedPrefab(PrefabID id);
 
 	void clearSelectedPrefab();

@@ -1,4 +1,7 @@
 #include "Components/TransformComponent.h"
+#include <iostream>
+#include <stdexcept>
+#include <string>
 
 
 std::string TransformComponent::getName() { return "Transform"; }
@@ -118,3 +121,17 @@ UIDefinition TransformComponent:: getUI() {
 	};
 }
 
+
+json TransformComponent::serialize() const {
+	return {
+		{"type", getTypeName()},
+		{"pos", { pos.x, pos.y }},
+		{"scale", { scale.x, scale.y }},
+		{"rotation", rotation}
+	};
+		
+}
+
+std::string TransformComponent::getTypeName() const {
+	return "TransformComponent";
+}

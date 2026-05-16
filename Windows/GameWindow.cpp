@@ -2,7 +2,6 @@
 #include "Components/TransformComponent.h"
 #include "Components/CameraComponent.h"
 #include "Rendering/RenderEngine.h"
-#include "Windows/ResourcesWindow.h"
 #include "ui.h"
 #include <iostream>
 #include <string>
@@ -15,18 +14,19 @@ GameWindow::GameWindow(const Rect& bounds, std::string name, RenderEngine* rende
 
 
 void GameWindow::addUIElement(UIElementID id)  {
-	widgets.push_back(id);
+	widgets.insert(widgets.begin(), id);
 }
 
 //for when played
- void GameWindow::onClick(InputManager& inputManager) {
+void GameWindow::onClick(InputManager& inputManager) {
 
 	if(!checkHover(inputManager)) return;
 
-	std::cout << "clicking inside game window" << std::endl;
-	for(UIElementID id : widgets) {
+	for (UIElementID id : widgets) {
 		UIElement* el = UIFactory::getUIElement(id);
-		el->onClick(inputManager, containerID);
+		if (el) {
+			el->onClick(inputManager, id);
+		}
 	}
 
 }
@@ -35,9 +35,11 @@ void GameWindow::addUIElement(UIElementID id)  {
 void GameWindow::onClick(InputManager& inputManager, Registry<GameObjectPrefab, PrefabID>& prefabs) {
 	if(!checkHover(inputManager)) return;
 
-	for(UIElementID id : widgets) {
+	for (UIElementID id : widgets) {
 		UIElement* el = UIFactory::getUIElement(id);
-		el->onClick(inputManager, containerID);
+		if (el) {
+			el->onClick(inputManager, id);
+		}
 	}
 	
 	glm::vec2 world = getLocalPos(inputManager);
@@ -45,26 +47,28 @@ void GameWindow::onClick(InputManager& inputManager, Registry<GameObjectPrefab, 
 
 
 	if (inputManager.wasMouseButtonDown(GLUT_LEFT_BUTTON)) {
-		std::cout << "Click! " << std::endl;
 		glm::vec2 world = getLocalPos(inputManager);
 
+
+		//add prefab at position
 		if(queuedPrefabForLoad) {
 			GameObjectPrefab* prefab = prefabs.tryGet(*queuedPrefabForLoad);
 			if(prefab) {
 				ObjectID objID = scene.loadGameObjectFromPrefab(prefab, world);
-				UIElementID elID = CreateUIForHierarchy(objID);
-				notifyClickUI(elID);
 				queuedPrefabForLoad = {};
 			}
 		}
 		//select game object at position
 		else {
-			selectedObject = scene.getGameObjectAt(world);
+			selectedObjectID = scene.getGameObjectAt(world);
+			dragObjectID = selectedObjectID;
 		}
+
+		notifyClickUI(0);
 	}		
 
 	if(inputManager.wasMouseButtonReleased(GLUT_LEFT_BUTTON)) {
-		selectedObject = nullptr;
+		dragObjectID = {};
 	}
 }
 
@@ -73,24 +77,16 @@ void GameWindow::update(float dt, InputManager& inputManager)  {
 
 	if(!checkHover(inputManager)) return;
 
-	if(selectedObject && inputManager.isMouseButtonDown(GLUT_LEFT_BUTTON)) {
-		selectedObject->transform->pos = getLocalPos(inputManager);
+	if(selectedObjectID != 0 && inputManager.isMouseButtonDown(GLUT_LEFT_BUTTON)) {
+		GameObject* dragginObject = scene.tryGetGameObject(dragObjectID);
+		if(dragginObject) {
+			dragginObject->transform.pos = getLocalPos(inputManager);
+		}
 	}
 }
 
 
-UIElementID GameWindow::CreateUIForHierarchy(ObjectID id) {
-	GameObject* gobj = scene.getGameObject(id);
 
-	UIDefinition uidef = {
-		UIElementType::ValueButton,
-		gobj->name,
-		id
-	};
-
-	return UIFactory::createUIFromDefinition(uidef);
-
-}
 
 
 void GameWindow::UIClickHandler(UIElementID elID) {
@@ -113,7 +109,7 @@ glm::vec2 GameWindow::getLocalPos(InputManager& inputManager) {
 
 
 	CameraComponent* camera;
-	camera = renderEngine->paused ? renderEngine->pausedCamera : renderEngine->camera;
+	camera = renderEngine->paused ? &renderEngine->pausedCamera : renderEngine->camera;
 
 
 	glm::vec2 world;
@@ -136,7 +132,7 @@ void GameWindow::render(glm::vec2 screenDim)  {
 	for (UIElementID id : widgets) {
 		UIElement* el = UIFactory::getUIElement(id);
 
-		el->setPixelBoundsFromParent(pixelBounds);
+		el->relayout(pixelBounds);
 		el->render();
 	}
 

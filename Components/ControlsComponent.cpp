@@ -1,50 +1,24 @@
 #include "Components/ControlsComponent.h"
-#include "Engine/GameObject.h"
+#include "Components/PhysicsComponent.h"
+#include "Input/InputManager.h"
 
-void ControlsComponent::update(float dt) {
-
-	if(inputActions.empty()) return;
-	if(!ownerPhysics) return;
-
-	while(!inputActions.empty()) {
-		InputAction action = inputActions.front();
-		inputActions.pop();
-
-		switch(action) {
-
-			case InputAction::Jump: {
-				if(ownerPhysics->grounded)
-					ownerPhysics->velocity.y = -800;	
-				break;
-			}
-
-			case InputAction::WalkRight: {
-				ownerPhysics->velocity.x = 200;
-				break;
-			}
-			case InputAction::WalkLeft: {
-				ownerPhysics->velocity.x = -200;
-				break;
-			}
-
-			default: {
-				ownerPhysics->velocity.x = 0;
-			}
-
-		}
+void ControlsComponent::update(float dt, InputManager& inputManager) {
+	if(inputManager.isInputActionDown(InputAction::Jump)) {
+		if(ownerPhysics->grounded)
+			ownerPhysics->velocity.y = -800;	
 	}
-
+	if(inputManager.isInputActionDown(InputAction::WalkRight)) {
+		ownerPhysics->velocity.x = 200;
+	}
+	if(inputManager.isInputActionDown(InputAction::WalkLeft)) {
+		ownerPhysics->velocity.x = -200;
+	}
+	if(!inputManager.isInputActionDown(InputAction::WalkLeft)
+	 && !inputManager.isInputActionDown(InputAction::WalkRight)) {
+		ownerPhysics->velocity.x = 0;
+	}
 }
 
-void ControlsComponent::setOwner(GameObject* obj) {
-	owner = obj;
-	ownerTransform = obj->transform;
-	ownerPhysics = obj->getComponent<PhysicsComponent>();
-}
-
-void ControlsComponent::addInputAction(InputAction action) {
-	inputActions.push(action);
-}
 
 UIDefinition ControlsComponent::getUI() {
 	return UIDefinition{
@@ -52,4 +26,15 @@ UIDefinition ControlsComponent::getUI() {
 		.label = "Controls"
 	};
 
+}
+
+json ControlsComponent::serialize() const {
+	return {
+		{"type" , getTypeName()}
+	};
+		
+}
+
+std::string ControlsComponent::getTypeName() const {
+	return "ControlsComponent";
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <memory>
+#include "registry.h"
 
 class Scene;
 class GameObjectPrefab;
@@ -14,16 +14,9 @@ class GameObject;
 
 class GameObjectFactory {
 public:
-    static GameObject* create(
+    static ObjectID create(
         const GameObjectPrefab& prefab,
 	Scene& scene
     );
 
-private:
-    static void applyTransformPrefab(GameObject& obj, const TransformPrefab& prefab);
-    static void applyPhysicsPrefab(GameObject& obj, const PhysicsPrefab& prefab);
-    static void applyRendererPrefab(GameObject& obj, const RendererPrefab& prefab);
-    static void applyCharacterRendererPrefab(GameObject& obj, const CharacterRendererPrefab& prefab);
-    static void applyCameraPrefab(GameObject& obj, const CameraPrefab& prefab);
-    static void applyControlsPrefab(GameObject& obj, const ControlsPrefab& prefab);
 };

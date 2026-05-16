@@ -1,0 +1,2816 @@
+{
+    "gameObjects": [
+        {
+            "components": [
+                {
+                    "pos": [
+                        6477.1220703125,
+                        486.94744873046875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 45,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    6477.1220703125,
+                    486.94744873046875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        6366.42138671875,
+                        340.9189453125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 44,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    6366.42138671875,
+                    340.9189453125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        6285.240234375,
+                        212.5909423828125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 43,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    6285.240234375,
+                    212.5909423828125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        6601.107421875,
+                        -7.1893310546875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 42,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    6601.107421875,
+                    -7.1893310546875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        6219.779296875,
+                        329.11871337890625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        700.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 41,
+            "isSolid": true,
+            "name": "tallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    6219.779296875,
+                    329.11871337890625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    700.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        3590.5537109375,
+                        303.29156494140625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        700.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 40,
+            "isSolid": true,
+            "name": "tallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    3590.5537109375,
+                    303.29156494140625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    700.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -1892.84130859375,
+                        -203.7266845703125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        700.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 39,
+            "isSolid": true,
+            "name": "tallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -1892.84130859375,
+                    -203.7266845703125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    700.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        2575.7197265625,
+                        34.83514404296875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 38,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    2575.7197265625,
+                    34.83514404296875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -585.977294921875,
+                        419.78759765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        300.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "mass": 1.0,
+                    "type": "PhysicsComponent",
+                    "use_gravity": true
+                },
+                {
+                    "root": {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "leftForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "leftArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "rightForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "rightArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "leftFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": 0.0,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "leftShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "leftLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "rightFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": 0.0,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "rightShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "rightLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "head",
+                                                "origin": [
+                                                    50.0,
+                                                    100.0
+                                                ],
+                                                "pivot": [
+                                                    5.0,
+                                                    8.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Head"
+                                            }
+                                        ],
+                                        "name": "neck",
+                                        "origin": [
+                                            50.0,
+                                            70.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            25.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Neck"
+                                    }
+                                ],
+                                "name": "torso",
+                                "origin": [
+                                    50.0,
+                                    0.0
+                                ],
+                                "pivot": [
+                                    0.0,
+                                    -125.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    100.0,
+                                    100.0
+                                ],
+                                "texture_name": "Torso"
+                            }
+                        ],
+                        "name": "root",
+                        "origin": [
+                            50.0,
+                            50.0
+                        ],
+                        "pivot": [
+                            0.0,
+                            50.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            100.0,
+                            100.0
+                        ],
+                        "texture_name": ""
+                    },
+                    "type": "CharacterRendererComponent"
+                },
+                {
+                    "pos": [
+                        0.0,
+                        0.0
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        1.0,
+                        1.0
+                    ],
+                    "type": "CameraComponent"
+                },
+                {
+                    "type": "ControlsComponent"
+                }
+            ],
+            "id": 37,
+            "isSolid": false,
+            "name": "mainCharacter",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -585.977294921875,
+                    419.78759765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    300.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        53.9852294921875,
+                        446.7637939453125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 36,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    53.9852294921875,
+                    446.7637939453125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -752.98828125,
+                        -11.3489990234375
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        600.0,
+                        80.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 35,
+            "isSolid": true,
+            "name": "widePlatform",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -752.98828125,
+                    -11.3489990234375
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    600.0,
+                    80.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        1300.996337890625,
+                        -203.84100341796875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        45.0,
+                        450.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 34,
+            "isSolid": true,
+            "name": "thinWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    1300.996337890625,
+                    -203.84100341796875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    45.0,
+                    450.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -1492.767578125,
+                        214.6839599609375
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        300.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 33,
+            "isSolid": true,
+            "name": "platform0",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -1492.767578125,
+                    214.6839599609375
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    300.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        1082.546142578125,
+                        -23.88665771484375
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 32,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    1082.546142578125,
+                    -23.88665771484375
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -1064.7232666015625,
+                        425.614013671875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        300.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 31,
+            "isSolid": true,
+            "name": "platform0",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -1064.7232666015625,
+                    425.614013671875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    300.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        824.2435302734375,
+                        89.6910400390625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 30,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    824.2435302734375,
+                    89.6910400390625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        5870.4794921875,
+                        -186.7681884765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 13,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    5870.4794921875,
+                    -186.7681884765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        3082.804443359375,
+                        43.68536376953125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 12,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    3082.804443359375,
+                    43.68536376953125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -767.7484130859375,
+                        -85.1007080078125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        300.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 11,
+            "isSolid": true,
+            "name": "platform0",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -767.7484130859375,
+                    -85.1007080078125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    300.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -279.8516845703125,
+                        -234.39044189453125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 10,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -279.8516845703125,
+                    -234.39044189453125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8240.40625,
+                        670.06201171875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        10000.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 9,
+            "isSolid": true,
+            "name": "floor",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8240.40625,
+                    670.06201171875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    10000.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        2930.99609375,
+                        415.8935546875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        300.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "mass": 1.0,
+                    "type": "PhysicsComponent",
+                    "use_gravity": true
+                },
+                {
+                    "root": {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "leftForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -35.02492141723633,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "leftArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": -30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "rightForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -4.995011329650879,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "rightArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": 30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "leftFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": -8.32502555847168,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "leftShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 9.990034103393555,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "leftLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": 30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "rightFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": -1.684941053390503,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "rightShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 26.64008903503418,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "rightLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": -30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "head",
+                                                "origin": [
+                                                    50.0,
+                                                    100.0
+                                                ],
+                                                "pivot": [
+                                                    5.0,
+                                                    8.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Head"
+                                            }
+                                        ],
+                                        "name": "neck",
+                                        "origin": [
+                                            50.0,
+                                            70.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            25.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Neck"
+                                    }
+                                ],
+                                "name": "torso",
+                                "origin": [
+                                    50.0,
+                                    0.0
+                                ],
+                                "pivot": [
+                                    0.0,
+                                    -125.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    100.0,
+                                    100.0
+                                ],
+                                "texture_name": "Torso"
+                            }
+                        ],
+                        "name": "root",
+                        "origin": [
+                            50.0,
+                            50.0
+                        ],
+                        "pivot": [
+                            0.0,
+                            50.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            100.0,
+                            100.0
+                        ],
+                        "texture_name": ""
+                    },
+                    "type": "CharacterRendererComponent"
+                },
+                {
+                    "type": "EnemyComponent"
+                }
+            ],
+            "id": 8,
+            "isSolid": false,
+            "name": "enemy",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    2930.99609375,
+                    415.8935546875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    300.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        1700.738037109375,
+                        467.519775390625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        300.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "mass": 1.0,
+                    "type": "PhysicsComponent",
+                    "use_gravity": true
+                },
+                {
+                    "root": {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "leftForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -35.02492141723633,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "leftArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": -30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "rightForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -4.995011329650879,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "rightArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": 30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "leftFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": -8.32502555847168,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "leftShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 9.990034103393555,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "leftLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": 30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "rightFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": -1.684941053390503,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "rightShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 26.64008903503418,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "rightLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": -30.0299072265625,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "head",
+                                                "origin": [
+                                                    50.0,
+                                                    100.0
+                                                ],
+                                                "pivot": [
+                                                    5.0,
+                                                    8.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Head"
+                                            }
+                                        ],
+                                        "name": "neck",
+                                        "origin": [
+                                            50.0,
+                                            70.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            25.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Neck"
+                                    }
+                                ],
+                                "name": "torso",
+                                "origin": [
+                                    50.0,
+                                    0.0
+                                ],
+                                "pivot": [
+                                    0.0,
+                                    -125.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    100.0,
+                                    100.0
+                                ],
+                                "texture_name": "Torso"
+                            }
+                        ],
+                        "name": "root",
+                        "origin": [
+                            50.0,
+                            50.0
+                        ],
+                        "pivot": [
+                            0.0,
+                            50.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            100.0,
+                            100.0
+                        ],
+                        "texture_name": ""
+                    },
+                    "type": "CharacterRendererComponent"
+                },
+                {
+                    "type": "EnemyComponent"
+                }
+            ],
+            "id": 7,
+            "isSolid": false,
+            "name": "enemy",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    1700.738037109375,
+                    467.519775390625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    300.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        1413.9483642578125,
+                        532.4213256835938
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        80.0,
+                        220.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 6,
+            "isSolid": true,
+            "name": "smallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    1413.9483642578125,
+                    532.4213256835938
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    80.0,
+                    220.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        4117.638671875,
+                        15.60955810546875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 5,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    4117.638671875,
+                    15.60955810546875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        4652.9521484375,
+                        30.06201171875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 4,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    4652.9521484375,
+                    30.06201171875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        5083.2470703125,
+                        94.9635009765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 3,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    5083.2470703125,
+                    94.9635009765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        5480.29541015625,
+                        -59.9151611328125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 2,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    5480.29541015625,
+                    -59.9151611328125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -755.9403076171875,
+                        -138.2020263671875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 1,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -755.9403076171875,
+                    -138.2020263671875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        214.6131591796875,
+                        -457.1207275390625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        600.0,
+                        80.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 14,
+            "isSolid": true,
+            "name": "widePlatform",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    214.6131591796875,
+                    -457.1207275390625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    600.0,
+                    80.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        7465.60888671875,
+                        298.51837158203125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        700.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 15,
+            "isSolid": true,
+            "name": "tallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    7465.60888671875,
+                    298.51837158203125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    700.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        7066.05224609375,
+                        4.6109619140625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 16,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    7066.05224609375,
+                    4.6109619140625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8285.8671875,
+                        63.98779296875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        80.0,
+                        220.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 17,
+            "isSolid": true,
+            "name": "smallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8285.8671875,
+                    63.98779296875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    80.0,
+                    220.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8578.560546875,
+                        487.3228759765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 18,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8578.560546875,
+                    487.3228759765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8959.373046875,
+                        236.56689453125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 19,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8959.373046875,
+                    236.56689453125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8366.0146484375,
+                        137.739501953125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 20,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8366.0146484375,
+                    137.739501953125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        8220.0,
+                        -230.0
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "root": {
+                        "children": [],
+                        "name": "finish",
+                        "origin": [
+                            0.0,
+                            0.0
+                        ],
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            200.0,
+                            200.0
+                        ],
+                        "texture_name": "Finish"
+                    },
+                    "type": "CharacterRendererComponent"
+                }
+            ],
+            "id": 21,
+            "isSolid": false,
+            "name": "finish",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    8220.0,
+                    -230.0
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        3834.244140625,
+                        494.9959716796875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 22,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    3834.244140625,
+                    494.9959716796875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        3747.1591796875,
+                        346.0174560546875
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 23,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    3747.1591796875,
+                    346.0174560546875
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        3682.214599609375,
+                        197.03887939453125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        120.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 24,
+            "isSolid": true,
+            "name": "floatingBlock",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    3682.214599609375,
+                    197.03887939453125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    120.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        339.0313720703125,
+                        398.86041259765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        300.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "mass": 1.0,
+                    "type": "PhysicsComponent",
+                    "use_gravity": true
+                },
+                {
+                    "root": {
+                        "children": [
+                            {
+                                "children": [
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "leftForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -30.02392578125,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "leftArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": -24.028711318969727,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "rightForearm",
+                                                "origin": [
+                                                    40.0,
+                                                    25.0
+                                                ],
+                                                "pivot": [
+                                                    -7.0,
+                                                    35.0
+                                                ],
+                                                "rotation": -5.995209693908691,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Forearm"
+                                            }
+                                        ],
+                                        "name": "rightArm",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            20.0
+                                        ],
+                                        "rotation": 24.028711318969727,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Arm"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "leftFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": -9.992025375366211,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "leftShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 11.990432739257813,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "leftLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": 24.028711318969727,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [
+                                                    {
+                                                        "children": [],
+                                                        "name": "rightFoot",
+                                                        "origin": [
+                                                            30.0,
+                                                            40.0
+                                                        ],
+                                                        "pivot": [
+                                                            -5.0,
+                                                            60.0
+                                                        ],
+                                                        "rotation": 1.9824577569961548,
+                                                        "scale": [
+                                                            100.0,
+                                                            100.0
+                                                        ],
+                                                        "texture_name": "Foot"
+                                                    }
+                                                ],
+                                                "name": "rightShin",
+                                                "origin": [
+                                                    45.0,
+                                                    20.0
+                                                ],
+                                                "pivot": [
+                                                    0.0,
+                                                    45.0
+                                                ],
+                                                "rotation": 31.974489212036133,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Shin"
+                                            }
+                                        ],
+                                        "name": "rightLeg",
+                                        "origin": [
+                                            50.0,
+                                            30.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            100.0
+                                        ],
+                                        "rotation": -24.028711318969727,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Thigh"
+                                    },
+                                    {
+                                        "children": [
+                                            {
+                                                "children": [],
+                                                "name": "head",
+                                                "origin": [
+                                                    50.0,
+                                                    100.0
+                                                ],
+                                                "pivot": [
+                                                    5.0,
+                                                    8.0
+                                                ],
+                                                "rotation": 0.0,
+                                                "scale": [
+                                                    100.0,
+                                                    100.0
+                                                ],
+                                                "texture_name": "Head"
+                                            }
+                                        ],
+                                        "name": "neck",
+                                        "origin": [
+                                            50.0,
+                                            70.0
+                                        ],
+                                        "pivot": [
+                                            0.0,
+                                            25.0
+                                        ],
+                                        "rotation": 0.0,
+                                        "scale": [
+                                            100.0,
+                                            100.0
+                                        ],
+                                        "texture_name": "Neck"
+                                    }
+                                ],
+                                "name": "torso",
+                                "origin": [
+                                    50.0,
+                                    0.0
+                                ],
+                                "pivot": [
+                                    0.0,
+                                    -125.0
+                                ],
+                                "rotation": 0.0,
+                                "scale": [
+                                    100.0,
+                                    100.0
+                                ],
+                                "texture_name": "Torso"
+                            }
+                        ],
+                        "name": "root",
+                        "origin": [
+                            50.0,
+                            50.0
+                        ],
+                        "pivot": [
+                            0.0,
+                            50.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            100.0,
+                            100.0
+                        ],
+                        "texture_name": ""
+                    },
+                    "type": "CharacterRendererComponent"
+                },
+                {
+                    "type": "EnemyComponent"
+                }
+            ],
+            "id": 25,
+            "isSolid": false,
+            "name": "enemy",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    339.0313720703125,
+                    398.86041259765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    300.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -495.72650146484375,
+                        666.6666259765625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        10000.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 26,
+            "isSolid": true,
+            "name": "floor",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -495.72650146484375,
+                    666.6666259765625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    10000.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        1268.5240478515625,
+                        49.86505126953125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        1800.0,
+                        100.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 27,
+            "isSolid": true,
+            "name": "longGround",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    1268.5240478515625,
+                    49.86505126953125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    1800.0,
+                    100.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -234.169677734375,
+                        458.06475830078125
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        100.0,
+                        400.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 28,
+            "isSolid": true,
+            "name": "mediumWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -234.169677734375,
+                    458.06475830078125
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    100.0,
+                    400.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "pos": [
+                        -1892.767578125,
+                        314.98638916015625
+                    ],
+                    "rotation": 0.0,
+                    "scale": [
+                        120.0,
+                        700.0
+                    ],
+                    "type": "TransformComponent"
+                },
+                {
+                    "texture_name": "Brick",
+                    "type": "RendererComponent"
+                }
+            ],
+            "id": 29,
+            "isSolid": true,
+            "name": "tallWall",
+            "repeat": [
+                64.0,
+                64.0
+            ],
+            "transform": {
+                "position": [
+                    -1892.767578125,
+                    314.98638916015625
+                ],
+                "rotation": 0.0,
+                "scale": [
+                    120.0,
+                    700.0
+                ]
+            }
+        }
+    ],
+    "version": 1
+}

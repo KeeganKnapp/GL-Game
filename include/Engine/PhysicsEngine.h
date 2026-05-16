@@ -1,7 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
-#include "registry.h"
-
+#include "Components/TransformComponent.h"
+class PhysicsComponent;
 class GameObject;
 class Scene;
 
@@ -9,7 +9,7 @@ struct Collision {
 	bool hit = false;
 	glm::vec2 normal{0.0f, 0.0f};
 	float penetration = 0.0f;
-	GameObject* other = nullptr;
+	TransformComponent* other = nullptr;
 };
 
 class PhysicsEngine {
@@ -21,9 +21,10 @@ class PhysicsEngine {
 
 	void update(float dt);
 
-	void applyPhysics(GameObject* obj, float dt);
+	void applyPhysics(PhysicsComponent* physics, float dt);
 
-	Collision checkCollision(GameObject* one, glm::vec2 newPos, GameObject* two);
+	Collision checkCollision(TransformComponent* one, glm::vec2 newPos, TransformComponent* two);
+
 };
 
 

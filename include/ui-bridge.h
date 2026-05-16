@@ -17,5 +17,6 @@ struct UIDefinition {
 	std::optional<std::function<void(bool)>> onToggleCallback = nullptr;
 	std::optional<std::function<std::string()>> readOnlyValueCallback = nullptr;
 	std::optional<std::function<void(std::string)>> writeValueCallback = nullptr;
+	std::optional<bool> expandRight = false;
 };
 

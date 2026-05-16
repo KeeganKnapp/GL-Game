@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <unordered_map>
+#include "Input/InputAction.h"
 
 class UIReadWriteField;
 
@@ -10,7 +11,13 @@ public:
 	void setSpecialKeyDown(int key, bool down);
 	void setMouseButton(int button, bool down);
 	void setMousePosition(int x, int y);
+	void setInputAction(InputAction action, bool down);
 	void endFrame();
+
+	void update(float dt);
+
+	bool isInputActionDown(InputAction) const;
+	bool wasInputActionDown(InputAction) const;
 
 	bool isKeyDown(unsigned char key) const;
 	bool wasKeyDown(unsigned char key) const;
@@ -22,6 +29,7 @@ public:
 	bool wasMouseButtonDown(int button) const;
 
 	bool wasMouseButtonReleased(int button) const;
+	bool wasKeyReleased(int key) const;
 
 	void setTextEdit(UIReadWriteField* el);
 	UIReadWriteField* getTextEdit();
@@ -42,6 +50,9 @@ private:
 
 	std::unordered_map<int, bool> currentMouseButtons;
 	std::unordered_map<int, bool> previousMouseButtons;
+
+	std::unordered_map<InputAction, bool> currentInputActions;
+	std::unordered_map<InputAction, bool> previousInputActions;
 
 };
 

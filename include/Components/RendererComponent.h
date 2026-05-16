@@ -10,16 +10,24 @@ struct UIDefinition;
 class RendererComponent : public Component {
 	public:
 
-		TransformComponent* ownerTransform;
 		GLuint texID;
+		std::string textureName = "";
+
+
+	using Component::Component;
 
 	void setTexture(GLuint id);
 
 	void start() override;
 
+	json serialize() const override;
+
+	std::string getTypeName() const override;
+
+
+
 	UIDefinition getUI() override;
 
-	void setOwner(GameObject* obj) override;
 
 	void render();
 

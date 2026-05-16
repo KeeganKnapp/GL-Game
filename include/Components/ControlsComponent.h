@@ -1,25 +1,32 @@
 #pragma once
 #include "Engine/Component.h"
-#include "Components/TransformComponent.h"
-#include "Components/PhysicsComponent.h"
 #include <GL/gl.h>
 #include <glm/glm.hpp>
 #include <queue>
-#include "Input/InputAction.h"
+
+class TransformComponent;
+class PhysicsComponent;
+enum class InputAction;
+class InputManager;
 
 class ControlsComponent : public Component {
 	public:
 		TransformComponent* ownerTransform;
 		PhysicsComponent* ownerPhysics;
-		std::queue<InputAction> inputActions;
+
+
+	using Component::Component;
+
+
+	json serialize() const override;
+
+	std::string getTypeName() const override;
+
+
 
 	void start() override {}
 
-	void update(float dt) override;
-
-	void setOwner(GameObject* obj) override;
-
-	void addInputAction(InputAction action);
+	void update(float dt, InputManager&);
 
 	UIDefinition getUI() override;
 

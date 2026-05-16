@@ -1,105 +1,81 @@
 #include "Editor/GameObjectFactory.h"
+#include "Components/CameraComponent.h"
 #include "Components/ControlsComponent.h"
+#include "Components/EnemyComponent.h"
 #include "Editor/GameObjectPrefab.h"
 #include "Engine/GameObject.h"
 #include "Components/TransformComponent.h"
 #include "Components/PhysicsComponent.h"
-#include "Components/CameraComponent.h"
 #include "Components/RendererComponent.h"
 #include "Components/CharacterRendererComponent.h"
+#include "Editor/ComponentFactory.h"
+#include <iostream>
+
+ObjectID GameObjectFactory::create(const GameObjectPrefab& prefab, Scene& scene) {
+	if (!prefab.transform.has_value()) {
+		std::cout << "Prefab missing transform\n";
+		return 0;
+	}
+
+	ComponentID transformId = ComponentFactory::createComponent(
+		ComponentType::Transform,
+		scene,
+		nullptr,
+		&prefab.transform.value()
+	);
+
+	auto& transform =
+		dynamic_cast<TransformComponent&>(scene.getComponent(transformId));
+
+	GameObject* obj = new GameObject(transform);
 
 
-#include <stdexcept>
+	transform.owner = obj; // IMPORTANT if TransformComponent has owner
 
-GameObject* GameObjectFactory::create(
-	const GameObjectPrefab& prefab,
-	Scene& scene
-) {
-	ObjectID id = scene.createGameObject();
-	GameObject* obj = scene.getGameObject(id);
+	obj->addComponent<TransformComponent>(transformId);
 
 	obj->name = prefab.name;
 	obj->repeatX = prefab.repeatX;
 	obj->repeatY = prefab.repeatY;
 	obj->isSolid = prefab.isSolid;
 
-
-	//configure transform
-	if (prefab.transform.has_value()) {
-		applyTransformPrefab(*obj, *prefab.transform);
-	}
-
 	if (prefab.physics.has_value()) {
-		applyPhysicsPrefab(*obj, *prefab.physics);
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::Physics, scene, obj, &prefab.physics.value());
+		obj->addComponent<PhysicsComponent>(id);
 	}
 
 	if (prefab.renderer.has_value()) {
-		applyRendererPrefab(*obj, *prefab.renderer);
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::Renderer, scene, obj, &prefab.renderer.value());
+		obj->addComponent<RendererComponent>(id);
 	}
 
 	if (prefab.characterRenderer.has_value()) {
-		applyCharacterRendererPrefab(*obj, *prefab.characterRenderer);
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::CharacterRenderer, scene, obj, &prefab.characterRenderer.value());
+		obj->addComponent<CharacterRendererComponent>(id);
 	}
 
 	if (prefab.camera.has_value()) {
-		applyCameraPrefab(*obj, *prefab.camera);
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::Camera, scene, obj, &prefab.camera.value());
+		obj->addComponent<CameraComponent>(id);
 	}
 
-	if(prefab.controls.has_value()) {
-		std::cout << "adding controls component" << std::endl;
-		applyControlsPrefab(*obj, *prefab.controls);
+	if (prefab.controls.has_value()) {
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::Controls, scene, obj, &prefab.controls.value());
+		obj->addComponent<ControlsComponent>(id);
 	}
 
-	return obj;
-}
-
-void GameObjectFactory::applyTransformPrefab(GameObject& obj, const TransformPrefab& prefab) {
-	if (!obj.transform) {
-		throw std::runtime_error("GameObject has no TransformComponent");
+	if (prefab.enemy.has_value()) {
+		ComponentID id = ComponentFactory::createComponent(
+			ComponentType::Enemy, scene, obj, &prefab.enemy.value());
+		obj->addComponent<EnemyComponent>(id);
 	}
 
-	obj.transform->setOwner(&obj);
-	obj.transform->pos = prefab.pos;
-	obj.transform->scale = prefab.scale;
-	obj.transform->rotation = prefab.rotation;
-}
+	ObjectID objId = scene.addGameObject(obj);
 
-void GameObjectFactory::applyPhysicsPrefab(GameObject& obj, const PhysicsPrefab& prefab) {
-	ComponentID id = obj.addNewComponent<PhysicsComponent>();
-	auto physics = obj.getComponent<PhysicsComponent>();
-
-	physics->setOwner(&obj);
-	physics->useGravity = prefab.useGravity;
-	physics->grounded = prefab.grounded;
-	physics->mass = prefab.mass;
-}
-
-void GameObjectFactory::applyRendererPrefab(GameObject& obj, const RendererPrefab& prefab) {
-	ComponentID id = obj.addNewComponent<RendererComponent>();
-	auto renderer = obj.getComponent<RendererComponent>();
-
-	renderer->setTexture(prefab.texID);
-	renderer->setOwner(&obj);
-}
-
-void GameObjectFactory::applyCharacterRendererPrefab(GameObject& obj, const CharacterRendererPrefab& prefab) {
-	ComponentID id = obj.addNewComponent<CharacterRendererComponent>();
-	auto renderer = obj.getComponent<CharacterRendererComponent>();
-
-	renderer->setRoot(prefab.root);
-	renderer->setOwner(&obj);
-}
-
-void GameObjectFactory::applyCameraPrefab(GameObject& obj, const CameraPrefab& prefab) {
-	ComponentID id = obj.addNewComponent<CameraComponent>();
-	auto camera = obj.getComponent<CameraComponent>();
-
-	camera->setOwner(&obj);
-	camera->pos = prefab.pos;
-	camera->scale = prefab.scale;
-	camera->rotation = prefab.rotation;
-}
-
-void GameObjectFactory::applyControlsPrefab(GameObject& obj, const ControlsPrefab& prefab) {
-	ComponentID id = obj.addNewComponent<ControlsComponent>();
+	return objId;
 }

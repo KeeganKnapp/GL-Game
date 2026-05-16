@@ -16,10 +16,10 @@ void InputManager::setKeyDown(unsigned char key, bool down) {
 			fieldToEdit = nullptr;
 		}
 		else
-			fieldToEdit->insertChar(key);
+		fieldToEdit->insertChar(key);
 	}
 	else
-		currentKeys[key] = down;
+	currentKeys[key] = down;
 
 }
 void InputManager::setSpecialKeyDown(int key, bool down) {
@@ -30,7 +30,7 @@ void InputManager::setSpecialKeyDown(int key, bool down) {
 			fieldToEdit->moveCaretRight();
 	}
 	else
-		currentSpecialKeys[key] = down;
+	currentSpecialKeys[key] = down;
 }
 void InputManager::setMouseButton(int button, bool down) {
 	currentMouseButtons[button] = down;
@@ -40,13 +40,19 @@ void InputManager::setMousePosition(int x, int y) {
 	mouseY = y;
 }
 
+
+
+void InputManager::setInputAction(InputAction action, bool down) {
+	currentInputActions[action] = down;
+}
+
 bool InputManager::isKeyDown(unsigned char key) const {
-    auto it = currentKeys.find((int)key);
-    return it != currentKeys.end() && it->second;
+	auto it = currentKeys.find((int)key);
+	return it != currentKeys.end() && it->second;
 }
 bool InputManager::isSpecialKeyDown(int key) const {
-    auto it = currentSpecialKeys.find((int)key);
-    return it != currentSpecialKeys.end() && it->second;
+	auto it = currentSpecialKeys.find((int)key);
+	return it != currentSpecialKeys.end() && it->second;
 }
 bool InputManager::wasKeyDown(unsigned char key) const {
 	bool now = false;
@@ -73,8 +79,48 @@ bool InputManager::wasSpecialKeyDown(int key) const {
 	return now && !prev;
 }
 bool InputManager::isMouseButtonDown(int button) const {
-    auto it = currentMouseButtons.find((int)button);
-    return it != currentMouseButtons.end() && it->second;
+	auto it = currentMouseButtons.find((int)button);
+	return it != currentMouseButtons.end() && it->second;
+}
+
+bool InputManager::isInputActionDown(InputAction inputAction) const {
+	auto it = currentInputActions.find(inputAction);
+	return it != currentInputActions.end() && it->second;
+}
+
+bool InputManager::wasInputActionDown(InputAction inputAction) const {
+	bool now = false;
+	bool prev = false;
+
+	auto itNow = currentInputActions.find(inputAction);
+	if (itNow != currentInputActions.end()) now = itNow->second;
+
+	auto itPrev = previousInputActions.find(inputAction);
+	if (itPrev != previousInputActions.end()) prev = itPrev->second;
+
+	return now && !prev;
+}
+
+
+
+
+
+
+void InputManager::update(float dt) {
+	if(isKeyDown('a'))
+		setInputAction(InputAction::WalkLeft, true);
+	if(isKeyDown('d'))
+		setInputAction(InputAction::WalkRight, true);
+	if(isKeyDown(' '))
+		setInputAction(InputAction::Jump, true);
+
+
+	if(!isKeyDown('a'))
+		setInputAction(InputAction::WalkLeft, false);
+	if(!isKeyDown('d'))
+		setInputAction(InputAction::WalkRight, false);
+	if(!isKeyDown(' '))
+		setInputAction(InputAction::Jump, false);
 }
 
 
@@ -102,16 +148,30 @@ bool InputManager::wasMouseButtonDown(int button) const {
 }
 
 bool InputManager::wasMouseButtonReleased(int button) const {
-    bool now = false;
-    bool prev = false;
+	bool now = false;
+	bool prev = false;
 
-    auto itNow = currentMouseButtons.find(button);
-    if (itNow != currentMouseButtons.end()) now = itNow->second;
+	auto itNow = currentMouseButtons.find(button);
+	if (itNow != currentMouseButtons.end()) now = itNow->second;
 
-    auto itPrev = previousMouseButtons.find(button);
-    if (itPrev != previousMouseButtons.end()) prev = itPrev->second;
+	auto itPrev = previousMouseButtons.find(button);
+	if (itPrev != previousMouseButtons.end()) prev = itPrev->second;
 
-    return !now && prev;
+	return !now && prev;
+}
+
+bool InputManager::wasKeyReleased(int key) const {
+	bool now = false;
+	bool prev = false;
+
+	auto itNow = currentKeys.find(key);
+	if (itNow != currentKeys.end()) now = itNow->second;
+
+	auto itPrev = previousKeys.find(key);
+	if (itPrev != previousKeys.end()) prev = itPrev->second;
+
+	return !now && prev;
+
 }
 
 
@@ -119,6 +179,7 @@ void InputManager::endFrame() {
 	previousKeys = currentKeys;
 	previousSpecialKeys = currentSpecialKeys;
 	previousMouseButtons = currentMouseButtons;
+	previousInputActions = currentInputActions;
 }
 
 

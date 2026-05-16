@@ -1,9 +1,8 @@
 #pragma once
+#include <GL/freeglut_std.h>
 #include <typeindex>
 #include <unordered_map>
 #include <vector>
-#include <memory>
-#include <type_traits>
 #include <string>
 
 #include "registry.h"
@@ -16,45 +15,41 @@ class GameObject {
 public:
 	std::vector<ComponentID> components;
 	std::unordered_map<std::type_index, ComponentID> componentTypeMap;
-	//Registry<Component, ComponentID>& componentRegistry;
-	Scene& scene;
 
 	std::string name; 
 	std::vector<ObjectID> childrenIDs;
-	TransformComponent* transform = nullptr;
+	
+	TransformComponent& transform;
+
 	float repeatX = 64.0f;
 	float repeatY = 64.0f;
 	bool isSolid = false;
 
+	int health = 100;
+	int lastDamageTime = 0;
 
+	GameObject(TransformComponent& transform);
 
-	GameObject(Scene& scene);
-
-	
-	template<typename T>
-	ObjectID addNewComponent() {
-		ComponentID id = scene.registerComponent(std::make_unique<T>());
-		auto ptr = dynamic_cast<T*>(scene.getComponent(id));
-
-		ptr->setOwner(this);
-
-		componentTypeMap[typeid(T)] = id;
-		components.push_back(id);
-
-		if constexpr (std::is_same_v<T, TransformComponent>) {
-			transform = ptr;
+	void damage(int d) {
+		if(glutGet(GLUT_ELAPSED_TIME) > lastDamageTime + 1000) {
+			lastDamageTime = glutGet(GLUT_ELAPSED_TIME);
+			health -= d;
 		}
-
-		return id;
 	}
 
 	template<typename T>
-	T* getComponent() {
+	void addComponent(ComponentID id) {
+		components.push_back(id);
+		componentTypeMap[std::type_index(typeid(T))] = id;
+	}
+
+	template<typename T>
+	ComponentID getComponent() {
 		auto it = componentTypeMap.find(typeid(T));
 		if (it != componentTypeMap.end()) {
-			return dynamic_cast<T*>(scene.getComponent(it->second));
+			return it->second;
 		}
-		return nullptr;
+		return 0;
 	}
 
 	std::vector<ComponentID>& getAllComponents();

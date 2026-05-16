@@ -1,16 +1,19 @@
 #include "Rendering/RenderEngine.h"
+#include "Editor/GameObjectPrefab.h"
 #include "Engine/GameObject.h"
 #include "Engine/Scene.h"
+#include "Editor/ComponentFactory.h"
 #include <algorithm>
+#include <iostream>
 
 
-RenderEngine::RenderEngine(Scene& scene) : scene(scene) {
+RenderEngine::RenderEngine(Scene& scene) : scene(scene), pausedCamera(createPauseCamera()) {
 
 }
 
 void RenderEngine::start() {
 		for(ComponentID id : scene.getAllTComponents<CameraComponent>() ) {
-			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.getComponent(id));
+			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.tryGetComponent(id));
 
 			if (cam && !cam->editorCamera) {
 				camera = cam;
@@ -19,12 +22,19 @@ void RenderEngine::start() {
 		}
 }
 
+
+CameraComponent RenderEngine::createPauseCamera() {
+	CameraComponent camera = CameraComponent(nullptr);
+	camera.editorCamera = true;
+	return camera;
+}
+
 void RenderEngine::update(float dt) {
 	render(dt);
 
 	if(!camera) { //find first camera
 		for(ComponentID id : scene.getAllTComponents<CameraComponent>() ) {
-			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.getComponent(id));
+			CameraComponent* cam = dynamic_cast<CameraComponent*>(scene.tryGetComponent(id));
 
 			if (cam && !cam->editorCamera) {
 				camera = cam;
@@ -46,8 +56,7 @@ void RenderEngine::render(float aspect) {
 
 
 	if(paused) {
-		if(!pausedCamera) return;
-		glTranslatef(-pausedCamera->pos.x, -pausedCamera->pos.y, 0.0f);
+		glTranslatef(-pausedCamera.pos.x, -pausedCamera.pos.y, 0.0f);
 	}
 	else {
 		if(!camera) return;
@@ -59,11 +68,11 @@ void RenderEngine::render(float aspect) {
 	
 
 	//render axes
-	GameObject* selectedObject = scene.getGameObject(selectedObjectID);
+	GameObject* selectedObject = scene.tryGetGameObject(selectedObjectID);
 
 	if(selectedObject && paused) {
 		glPushMatrix();
-		glTranslatef(selectedObject->transform->pos.x, selectedObject->transform->pos.y, 0.0f);
+		glTranslatef(selectedObject->transform.pos.x, selectedObject->transform.pos.y, 0.0f);
 		drawAxes();
 		glPopMatrix();
 	}
@@ -71,7 +80,7 @@ void RenderEngine::render(float aspect) {
 
 	if(rendererComponents.size() > 0) {
 		for(ComponentID id : rendererComponents ) {
-			Component* comp = scene.getComponent(id);
+			Component* comp = scene.tryGetComponent(id);
 			auto* renderer = dynamic_cast<RendererComponent*>(comp);
 
 			if(renderer)
@@ -81,7 +90,7 @@ void RenderEngine::render(float aspect) {
 
 	if(characterRendererComponents.size() > 0) {
 		for(ComponentID id : characterRendererComponents ) {
-			Component* comp = scene.getComponent(id);
+			Component* comp = scene.tryGetComponent(id);
 			auto* charRenderer = dynamic_cast<CharacterRendererComponent*>(comp);
 
 			if(charRenderer)
@@ -139,3 +148,5 @@ void RenderEngine::drawAxes() {
 	glColor3f(0.0f, 0.0f, 0.0f);
 	glEnable(GL_TEXTURE_2D);
 }
+
+

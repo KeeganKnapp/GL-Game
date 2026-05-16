@@ -39,7 +39,14 @@ public:
 	void remove(IDType id) {
 		objects.erase(id);
 	};
+
+
+	void clear() {
+		objects.clear();
+		nextID = 1;
+	}
+
 private:
-	IDType nextID = 0;
+	IDType nextID = 1;
 	std::unordered_map<IDType, std::unique_ptr<T>> objects;
 };

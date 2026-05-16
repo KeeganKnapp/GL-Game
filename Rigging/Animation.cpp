@@ -1,3 +1,5 @@
+#include "Components/CharacterRendererComponent.h"
+#include "Engine/Scene.h"
 #include "Rigging/Bone.h"
 #include "Rigging/Animation.h"
 #include "Rigging/Character.h"
@@ -7,7 +9,8 @@
 #include <algorithm>
 #include <vector>
 
-using json = nlohmann::json_abi_v3_12_0::json;
+
+
 
 void Animation::addKeyframe(Bone* bone, float time, float rotation)
 {
@@ -88,7 +91,8 @@ void Animation::applyKeyframe()
 	}
 }
 
-void Animation::createAnimationFromJson(Animation* animation, std::string animName, Character* character) {
+void Animation::createAnimationFromJson(Animation* animation, std::string animName, Bone* root) {
+	using json = nlohmann::json_abi_v3_12_0::json;
 	std::ifstream file("Animations/" + animName + ".json");
 	if(!file.is_open()) {
 		std::cerr << "Failed to open animation\n";
@@ -101,7 +105,7 @@ void Animation::createAnimationFromJson(Animation* animation, std::string animNa
 	std::string name = j["name"];
 	
 	std::vector<Bone*> boneList;
-	character->root->collectBones(boneList);
+	root->collectBones(boneList);
 
 	std::cout << "collected bones: ";
 	for(Bone* b : boneList) 

@@ -3,13 +3,14 @@
 #include <GL/freeglut_std.h>
 #include <functional>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
 
 #include <glm/glm.hpp>
-#include "ui-bridge.h"
 
+#include "ui-bridge.h"
 #include "registry.h"
 #include "Engine/Component.h"
 #include "Engine/GameObject.h"
@@ -22,10 +23,9 @@ class UIElement;
 class Scene;
 class InputManager;
 
-
 enum class UIFlowDirection {
-    Vertical,
-    Horizontal
+	Vertical,
+	Horizontal
 };
 
 struct Rect {
@@ -39,6 +39,8 @@ public:
 
 	static UIFactory& instance();
 
+	std::vector<UIElementID> toRemove;
+
 	UIFactory(const UIFactory&) = delete;
 	UIFactory& operator=(const UIFactory&) = delete;
 
@@ -48,16 +50,19 @@ public:
 		unsigned int id,
 		Scene& scene
 	);
+	static UIElementID createUIForHierarchy(ObjectID, Scene&);
 	static UIElementID createUIForPrefab(
 		unsigned int id,
 		Registry<GameObjectPrefab, PrefabID>& prefabReg,
 		std::function<void(PrefabID)> onSelectCallback
 	);
-	static void removeUIElement(UIElementID id);
+	static void queueForRemoval(UIElementID id);
+	static void removeQueuedElements();
 	static glm::vec3 getColorForElementType(UIElementType type);
 
 private:
 	static UIElementID createUIElement(UIElementType type, std::string name);
+
 
 	UIFactory() = default;
 };
@@ -77,6 +82,8 @@ public:
 	virtual float getPreferredHeightPx(const UIListLayout& layout) const;
 	virtual void setPixelBoundsFromParent(const Rect& parentPixelBounds);
 	virtual void setPixelBoundsDirect(const Rect& absPixelBounds);
+
+	virtual void relayout(const Rect& parentPixelBounds);
 	virtual int getHeightUnits() const;
 	virtual void update(InputManager& inputManager);
 	virtual std::optional<UIElementID> onClick(InputManager&, UIElementID thisID);
@@ -86,18 +93,24 @@ public:
 protected:
 	static void beginPixelRect(const Rect& r);
 	static void drawBox(const glm::vec3& col);
-	static void drawLabelLeft(const std::string& text, float scaleX);
+	void drawLabelLeft(const std::string& text, float scaleX);
 };
 
 class UIListLayout {
 public:
 	float rowHeightPx = 40.0f;
-	float spacingPx = 6.0f;
-	float paddingPx = 8.0f;
+	float spacingPx = 4.0f;
+	float paddingPx = 4.0f;
+	float headerExtentPx = 200.0f;
 
-	Rect contentRect(const Rect& outer, float headerHeightPx = 0.0f) const;
+	Rect contentRectVertical(const Rect& outer, float headerHeightPx) const;
+	Rect contentRectHorizontal(const Rect& outer, float headerWidthPx) const;
+
 	int estimateExtraRows(int elementCount) const;
+	int estimateExtraColumns(int elementCount) const;
+
 	void layoutVertical(const Rect& contentBounds, std::vector<UIElementID>& elements) const;
+	void layoutHorizontal(const Rect& contentBounds, std::vector<UIElementID>& elements) const;
 };
 
 class UIPanel : public UIElement {
@@ -107,12 +120,11 @@ public:
 
 class UIContainer : public UIElement {
 public:
-	//UIElement* header;
 	UIElementID headerID;
-	UIElement* header;
 	std::vector<UIElementID> elements;
 	UIListLayout layout;
 	bool showHeader = true;
+	UIFlowDirection flowDirection = UIFlowDirection::Vertical;
 
 	UIContainer(std::string label, const Rect& bounds, UIElementID headerID);
 
@@ -123,7 +135,13 @@ public:
 	void update(InputManager& inputManager) override;
 	std::optional<UIElementID> onClick(InputManager&, UIElementID thisID) override;
 
+	void relayout(const Rect& parentPixelBounds);
 	virtual float getHeaderHeightPx() const;
+	float getHeaderWidthPx() const;
+
+	void setVerticalLayout();
+	void setHorizontalLayout();
+
 	virtual Rect getHeaderBounds() const;
 	virtual Rect getContentBounds() const;
 	virtual void layoutChildren();
@@ -133,14 +151,11 @@ public:
 
 class UIExpansionPanel : public UIElement {
 public:
-	//UIElement* header;
-	//UIContainer* content;
 	UIElementID headerID;
 	UIElementID contentID;
-	UIElement* header;
-	UIContainer* content;
 	bool isExpanded = false;
 	bool isHovered = false;
+	bool expandRight = false;
 	glm::vec3 hoverColor{0.3f, 0.3f, 0.3f};
 	UIListLayout layout;
 
@@ -172,24 +187,22 @@ public:
 	std::function<void(int)> onClickValueCallback;
 	unsigned int value;
 	bool isHovered = false;
-	glm::vec3 hoverColor = {0.2, 0.2, 0.2};
-	glm::vec3 nonHoveredColor = {0.5, 0.5, 0.5};
+	glm::vec3 hoverColor = {0.2f, 0.2f, 0.2f};
+	glm::vec3 nonHoveredColor = {0.5f, 0.5f, 0.5f};
 
 	UIValueButton(std::string label, const Rect& bounds);
 
 	void update(InputManager& inputManager) override {
 		color = checkHover(inputManager) ? hoverColor : nonHoveredColor;
-
 	}
-	
+
 	void setColor(const glm::vec3& col) override {
-		hoverColor = col - glm::vec3{0.2, 0.2, 0.2};
+		hoverColor = col - glm::vec3{0.2f, 0.2f, 0.2f};
 		nonHoveredColor = col;
 	}
 
 	std::optional<UIElementID> onClick(InputManager&, UIElementID thisID) override;
 };
-
 
 class UIReadOnlyField : public UIElement {
 public:
@@ -198,7 +211,6 @@ public:
 	UIReadOnlyField(std::string label, const Rect& bounds, std::function<std::string()> vp);
 	void render() override;
 };
-
 
 class UIReadWriteField : public UIElement {
 public:
@@ -213,7 +225,6 @@ public:
 	glm::vec3 nonHoverColor = {0.5f, 0.5f, 0.5f};
 	glm::vec3 selectedColor = {1.0f, 1.0f, 1.0f};
 
-
 	UIReadWriteField(std::string label, const Rect& bounds);
 
 	void setColor(const glm::vec3& color) override {
@@ -223,26 +234,18 @@ public:
 	}
 
 	void update(InputManager&) override;
-
 	void render() override;
-
 	std::optional<UIElementID> onClick(InputManager& inputManager, UIElementID thisID) override;
 
 	void insertChar(char c);
-
 	void backspace();
-
 	void escape();
-
 	void enter();
-
 	void moveCaretLeft();
-
 	void moveCaretRight();
 
 	void drawLabelLeft(const std::string& text, float scaleX, int caretIndex);
 };
-
 
 class UIButtonToggle : public UIElement {
 public:
@@ -276,4 +279,4 @@ public:
 	void update(InputManager& inputManager) override;
 	void setColor(const glm::vec3& col) override;
 	std::optional<UIElementID> onClick(InputManager&, UIElementID thisID) override;
-};
+};;
