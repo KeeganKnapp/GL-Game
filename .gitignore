@@ -1,1 +1,15 @@
-build/
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+Dockerfile
+Dockerfile.*
+*.dockerfile
+.dockerignore
+docker-compose*.yml
+docker-compose*.yaml
+compose.yml
+compose.yaml
+.devcontainer/
+.dockerenv
