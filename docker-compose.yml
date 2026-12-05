@@ -1,0 +1,34 @@
+services:
+  glutgame:
+    build: .
+    image: glutgame:latest
+    container_name: glutgame
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SETPCAP
+      - DAC_OVERRIDE
+      - CHOWN
+      - FOWNER
+      - SETUID
+      - SETGID
+    environment:
+      - HOME=/tmp/claude-home
+      - CLAUDE_CODE_NO_FLICKER=1
+      - CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT=1
+      - TERM=xterm-256color
+    stdin_open: true
+    tty: true  
+    volumes:
+      - ./workspace:/workspace:z
+      - claude-config:/tmp/claude-home
+    entrypoint: ["/bin/sh", "-c", "tmux new-session -s claude claude"]
+    command: >
+      bash -c "/usr/local/bin/init-firewall.sh &&
+      chown -R glutgame: /tmp/claude-home &&
+      setpriv --bounding-set=-net_admin su -p glutgame -c 'tmux new-session -d -s claude \"claude --resume --dangerously-skip-permissions\" && sleep infinity'"
+    restart: no
+volumes:
+  claude-config:

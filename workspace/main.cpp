@@ -1,5 +1,5 @@
-#include <GL/glut.h>
-#include <GL/freeglut.h>
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
 
 #include <stdio.h>
 #include <queue>
@@ -11,6 +11,7 @@
 #include <cmath>
 #include <algorithm>
 #include <cstdlib>
+#include <cctype>
 
 #include "Components/ControlsComponent.h"
 #include "Engine/GameObject.h"
@@ -33,8 +34,8 @@
 
 #define WIN_X 800
 #define WIN_Y 800
-#define WIN_H 1920
-#define WIN_W 1080
+#define WIN_H 1080
+#define WIN_W 1920
 
 enum class AppMode {
 	Editing,
@@ -165,13 +166,6 @@ void editor();
 void sim();
 void init(void);
 void timer(int v);
-void onSpecialKeyPress(int key, int x, int y);
-void onSpecialUp(int key, int x, int y);
-void onKeyUp(unsigned char key, int x, int y);
-void onKeyDown(unsigned char key, int x, int y);
-void mouseDragCallback(int x, int y);
-void mouseMoveCallback(int x, int y);
-void mouseCallback(int button, int state, int x, int y);
 
 bool isEditing() {
 	return appMode == AppMode::Editing;
@@ -372,21 +366,13 @@ void display() {
 	if (gameWindow) gameWindow->render({gWindowWidth, gWindowHeight});
 	if (toolBar) toolBar->render({gWindowWidth, gWindowHeight});
 
-	glutSwapBuffers();
 }
 
 void reshape(int w, int h) {
 	gWindowWidth = w;
 	gWindowHeight = h;
 
-	glViewport(0, 0, w, h);
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-
-	glOrtho(0.0, w, 0.0, h, -1.0, 1.0);
-
-	glMatrixMode(GL_MODELVIEW);
 }
 
 void nextTrack() {
@@ -620,7 +606,6 @@ void initCharacter() {
 
 void clear(void) {
 	glClear(GL_COLOR_BUFFER_BIT);
-	glutSwapBuffers();
 }
 
 void loadTextures() {
@@ -1237,117 +1222,117 @@ void init(void) {
 		)
 	};
 
-prefabsPtr[5] = new GameObjectPrefab {
-	.name = "smallWall",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(80.0f, 220.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[5] = new GameObjectPrefab {
+		.name = "smallWall",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(80.0f, 220.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[6] = new GameObjectPrefab {
-	.name = "mediumWall",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(100.0f, 400.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[6] = new GameObjectPrefab {
+		.name = "mediumWall",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(100.0f, 400.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[7] = new GameObjectPrefab {
-	.name = "tallWall",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(120.0f, 700.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[7] = new GameObjectPrefab {
+		.name = "tallWall",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(120.0f, 700.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[8] = new GameObjectPrefab {
-	.name = "thinWall",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(45.0f, 450.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[8] = new GameObjectPrefab {
+		.name = "thinWall",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(45.0f, 450.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[9] = new GameObjectPrefab {
-	.name = "widePlatform",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(600.0f, 80.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[9] = new GameObjectPrefab {
+		.name = "widePlatform",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(600.0f, 80.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[10] = new GameObjectPrefab {
-	.name = "floatingBlock",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(120.0f, 120.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[10] = new GameObjectPrefab {
+		.name = "floatingBlock",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(120.0f, 120.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
-prefabsPtr[11] = new GameObjectPrefab {
-	.name = "longGround",
-	.repeatX = 64.0f,
-	.repeatY = 64.0f,
-	.isSolid = true,
-	.transform = TransformPrefab(
-		glm::vec2(0.0f, 0.0f),
-		glm::vec2(1800.0f, 100.0f),
-		0.0f
-	),
-	.renderer = RendererPrefab(
-		getTexID("Brick"),
-		"Brick"
-	)
-};
+	prefabsPtr[11] = new GameObjectPrefab {
+		.name = "longGround",
+		.repeatX = 64.0f,
+		.repeatY = 64.0f,
+		.isSolid = true,
+		.transform = TransformPrefab(
+			glm::vec2(0.0f, 0.0f),
+			glm::vec2(1800.0f, 100.0f),
+			0.0f
+		),
+		.renderer = RendererPrefab(
+			getTexID("Brick"),
+			"Brick"
+		)
+	};
 
 	ResourcesWindow* resourcesWindow = dynamic_cast<ResourcesWindow*>(windows.tryGet(ResourcesID));
 
@@ -1453,10 +1438,10 @@ prefabsPtr[11] = new GameObjectPrefab {
 
 void timer(int v)
 {
-	static int lastTime = glutGet(GLUT_ELAPSED_TIME);
-	int currentTime = glutGet(GLUT_ELAPSED_TIME);
+	static double lastTime = glfwGetTime();
+	double currentTime = glfwGetTime();
 
-	float frameTime = (currentTime - lastTime) / 1000.0f;
+	float frameTime = (float)(currentTime - lastTime);
 	lastTime = currentTime;
 
 	if (frameTime > 0.25f) {
@@ -1479,64 +1464,100 @@ void timer(int v)
 
 	inputManager.endFrame();
 
-	glutPostRedisplay();
-	glutTimerFunc(16, timer, v);
 }
 
-void onSpecialKeyPress(int key, int x, int y) {
-	inputManager.setSpecialKeyDown(key, true);
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+	if (action == GLFW_REPEAT && !inputManager.getTextEdit()) return;
+	bool down = action != GLFW_RELEASE;
+
+	switch (key) {
+		case GLFW_KEY_ESCAPE: inputManager.setKeyDown(27, down); return;
+		case GLFW_KEY_ENTER: inputManager.setKeyDown(13, down); return;
+		case GLFW_KEY_BACKSPACE: inputManager.setKeyDown(8, down); return;
+		case GLFW_KEY_DELETE: inputManager.setKeyDown(127, down); return;
+	}
+
+	if (key >= 32 && key < 128) {
+		if (!inputManager.getTextEdit())
+			inputManager.setKeyDown((unsigned char)std::tolower(key), down);
+		return;
+	}
+
+	inputManager.setSpecialKeyDown(key, down);
 }
 
-void onSpecialUp(int key, int x, int y) {
-	inputManager.setSpecialKeyDown(key, false);
+void charCallback(GLFWwindow* window, unsigned int codepoint) {
+	if (inputManager.getTextEdit() && codepoint < 128)
+		inputManager.setKeyDown((unsigned char)codepoint, true);
 }
 
-void onKeyUp(unsigned char key, int x, int y) {
-	inputManager.setKeyDown(key, false);
+void cursorPosCallback(GLFWwindow* window, double x, double y) {
+	int winW, winH;
+	glfwGetWindowSize(window, &winW, &winH);
+	if (winW == 0 || winH == 0) return;
+
+	inputManager.setMousePosition(
+		(int)(x * gWindowWidth / winW),
+		gWindowHeight - (int)(y * gWindowHeight / winH));
 }
 
-void onKeyDown(unsigned char key, int x, int y) {
-	inputManager.setKeyDown(key, true);
-}
-
-void mouseDragCallback(int x, int y) {
-	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y);
-}
-
-void mouseMoveCallback(int x, int y) {
-	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y);
-}
-
-void mouseCallback(int button, int state, int x, int y) {
-	inputManager.setMousePosition(x, glutGet(GLUT_WINDOW_HEIGHT) - y);
-
-	bool buttonDown = false;
-
-	if (state == GLUT_DOWN) buttonDown = true;
-	if (state == GLUT_UP) buttonDown = false;
-
-	inputManager.setMouseButton(button, buttonDown);
+void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
+	inputManager.setMouseButton(button, action == GLFW_PRESS);
 }
 
 int main(int argc, char** argv) {
 	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_RGB);
-	glutInitWindowSize(gWindowWidth, gWindowHeight);
-	glutInitWindowPosition(WIN_X, WIN_Y);
-	glutCreateWindow("811220952 Keegan Knapp");
+
+	glfwSetErrorCallback([](int error, const char* desc) {
+		std::cerr << "GLFW Error " << error << ": " << desc << "\n";
+	});
+
+	if (!glfwInit()) {
+		std::cerr << "Failed to init GLFW\n";
+		return 1;
+	}
+
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+
+	GLFWwindow* window = glfwCreateWindow(WIN_W, WIN_H, "My Engine", nullptr, nullptr);
+	if (!window) {
+		std::cerr << "Failed to create window\n";
+		glfwTerminate();
+		return 1;
+	}
+
+	glfwMakeContextCurrent(window);
+	glfwSwapInterval(1);
+
+	if (!gladLoadGL(glfwGetProcAddress)) {
+		std::cerr << "Failed to initialize GLAD\n";
+		return 1;
+	}
+
+	glfwSetKeyCallback(window, keyCallback);
+	glfwSetCharCallback(window, charCallback);
+	glfwSetCursorPosCallback(window, cursorPosCallback);
+	glfwSetMouseButtonCallback(window, mouseButtonCallback);
+
+	glfwGetFramebufferSize(window, &gWindowWidth, &gWindowHeight);
 
 	init();
 
-	glutSpecialFunc(onSpecialKeyPress);
-	glutSpecialUpFunc(onSpecialUp);
-	glutKeyboardFunc(onKeyDown);
-	glutKeyboardUpFunc(onKeyUp);
-	glutMouseFunc(mouseCallback);
-	glutPassiveMotionFunc(mouseMoveCallback);
-	glutMotionFunc(mouseDragCallback);
-	glutReshapeFunc(reshape);
-	glutDisplayFunc(display);
-	glutTimerFunc(0, timer, 0);
+	while (!glfwWindowShouldClose(window)) {
+		glfwPollEvents();
 
-	glutMainLoop();
+		int width, height;
+		glfwGetFramebufferSize(window, &width, &height);
+		reshape(width, height);
+
+		timer(0);
+		display();
+
+		glfwSwapBuffers(window);
+	}
+
+	glfwDestroyWindow(window);
+	glfwTerminate();
+	return 0;
 }

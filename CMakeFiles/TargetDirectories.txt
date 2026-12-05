@@ -1,3 +1,0 @@
-/home/keegan/Projects/GECGAME/CMakeFiles/App.dir
-/home/keegan/Projects/GECGAME/CMakeFiles/edit_cache.dir
-/home/keegan/Projects/GECGAME/CMakeFiles/rebuild_cache.dir

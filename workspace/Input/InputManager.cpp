@@ -1,5 +1,6 @@
 #include "Input/InputManager.h"
 #include "ui.h"
+#include <GLFW/glfw3.h>
 
 
 void InputManager::setKeyDown(unsigned char key, bool down) {
@@ -24,9 +25,9 @@ void InputManager::setKeyDown(unsigned char key, bool down) {
 }
 void InputManager::setSpecialKeyDown(int key, bool down) {
 	if(fieldToEdit && down)	{
-		if(key == GLUT_KEY_LEFT)
+		if(key == GLFW_KEY_LEFT)
 			fieldToEdit->moveCaretLeft();
-		else if(key == GLUT_KEY_RIGHT)
+		else if(key == GLFW_KEY_RIGHT)
 			fieldToEdit->moveCaretRight();
 	}
 	else

@@ -1,0 +1,146 @@
+[
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Engine/GameObject.cpp.o -c /home/keeganknapp/Projects/GECGAME/Engine/GameObject.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Engine/GameObject.cpp",
+  "output": "CMakeFiles/Game.dir/Engine/GameObject.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Engine/PhysicsEngine.cpp.o -c /home/keeganknapp/Projects/GECGAME/Engine/PhysicsEngine.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Engine/PhysicsEngine.cpp",
+  "output": "CMakeFiles/Game.dir/Engine/PhysicsEngine.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Engine/Scene.cpp.o -c /home/keeganknapp/Projects/GECGAME/Engine/Scene.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Engine/Scene.cpp",
+  "output": "CMakeFiles/Game.dir/Engine/Scene.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Rigging/Bone.cpp.o -c /home/keeganknapp/Projects/GECGAME/Rigging/Bone.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Rigging/Bone.cpp",
+  "output": "CMakeFiles/Game.dir/Rigging/Bone.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Rigging/Character.cpp.o -c /home/keeganknapp/Projects/GECGAME/Rigging/Character.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Rigging/Character.cpp",
+  "output": "CMakeFiles/Game.dir/Rigging/Character.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Rigging/Animation.cpp.o -c /home/keeganknapp/Projects/GECGAME/Rigging/Animation.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Rigging/Animation.cpp",
+  "output": "CMakeFiles/Game.dir/Rigging/Animation.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/CameraComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/CameraComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/CameraComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/CameraComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/CharacterRendererComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/CharacterRendererComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/CharacterRendererComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/CharacterRendererComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/PhysicsComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/PhysicsComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/PhysicsComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/PhysicsComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/RendererComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/RendererComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/RendererComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/RendererComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/TransformComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/TransformComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/TransformComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/TransformComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/ControlsComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/ControlsComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/ControlsComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/ControlsComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Components/EnemyComponent.cpp.o -c /home/keeganknapp/Projects/GECGAME/Components/EnemyComponent.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Components/EnemyComponent.cpp",
+  "output": "CMakeFiles/Game.dir/Components/EnemyComponent.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Rendering/RenderEngine.cpp.o -c /home/keeganknapp/Projects/GECGAME/Rendering/RenderEngine.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Rendering/RenderEngine.cpp",
+  "output": "CMakeFiles/Game.dir/Rendering/RenderEngine.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Windows/EditorWindow.cpp.o -c /home/keeganknapp/Projects/GECGAME/Windows/EditorWindow.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Windows/EditorWindow.cpp",
+  "output": "CMakeFiles/Game.dir/Windows/EditorWindow.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Windows/GameWindow.cpp.o -c /home/keeganknapp/Projects/GECGAME/Windows/GameWindow.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Windows/GameWindow.cpp",
+  "output": "CMakeFiles/Game.dir/Windows/GameWindow.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Windows/ResourcesWindow.cpp.o -c /home/keeganknapp/Projects/GECGAME/Windows/ResourcesWindow.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Windows/ResourcesWindow.cpp",
+  "output": "CMakeFiles/Game.dir/Windows/ResourcesWindow.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Windows/Window.cpp.o -c /home/keeganknapp/Projects/GECGAME/Windows/Window.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Windows/Window.cpp",
+  "output": "CMakeFiles/Game.dir/Windows/Window.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Input/InputManager.cpp.o -c /home/keeganknapp/Projects/GECGAME/Input/InputManager.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Input/InputManager.cpp",
+  "output": "CMakeFiles/Game.dir/Input/InputManager.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Editor/GameObjectFactory.cpp.o -c /home/keeganknapp/Projects/GECGAME/Editor/GameObjectFactory.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Editor/GameObjectFactory.cpp",
+  "output": "CMakeFiles/Game.dir/Editor/GameObjectFactory.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/Editor/ComponentFactory.cpp.o -c /home/keeganknapp/Projects/GECGAME/Editor/ComponentFactory.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/Editor/ComponentFactory.cpp",
+  "output": "CMakeFiles/Game.dir/Editor/ComponentFactory.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/ui.cpp.o -c /home/keeganknapp/Projects/GECGAME/ui.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/ui.cpp",
+  "output": "CMakeFiles/Game.dir/ui.cpp.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/cc  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME  -o CMakeFiles/Game.dir/src/gl.c.o -c /home/keeganknapp/Projects/GECGAME/src/gl.c",
+  "file": "/home/keeganknapp/Projects/GECGAME/src/gl.c",
+  "output": "CMakeFiles/Game.dir/src/gl.c.o"
+},
+{
+  "directory": "/home/keeganknapp/Projects/GECGAME",
+  "command": "/usr/bin/c++  -I/home/keeganknapp/Projects/GECGAME/include -I/home/keeganknapp/Projects/GECGAME -std=gnu++20 -o CMakeFiles/Game.dir/main.cpp.o -c /home/keeganknapp/Projects/GECGAME/main.cpp",
+  "file": "/home/keeganknapp/Projects/GECGAME/main.cpp",
+  "output": "CMakeFiles/Game.dir/main.cpp.o"
+}
+]
